@@ -257,6 +257,10 @@ beeai = [
     { name = "fastmcp" },
     { name = "python-dotenv" },
 ]
+ui = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -265,6 +269,7 @@ requires-dist = [
     { name = "biopython", marker = "extra == 'beeai'", specifier = "==1.86" },
     { name = "dot", specifier = ">=0.3.0" },
     { name = "fastapi", marker = "extra == 'beeai'", specifier = "==0.120.3" },
+    { name = "fastapi", marker = "extra == 'ui'", specifier = "==0.120.3" },
     { name = "fastmcp", marker = "extra == 'beeai'", specifier = "==2.13.0.2" },
     { name = "lxml", specifier = ">=6.1.0" },
     { name = "openinference-instrumentation-beeai", specifier = "==0.1.15" },
@@ -274,8 +279,9 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'beeai'" },
     { name = "rdflib", specifier = ">=7.6.0" },
     { name = "tinydb", specifier = "==4.8.2" },
+    { name = "uvicorn", marker = "extra == 'ui'", specifier = ">=0.30" },
 ]
-provides-extras = ["beeai"]
+provides-extras = ["beeai", "ui"]
 
 [[package]]
 name = "annotated-doc"

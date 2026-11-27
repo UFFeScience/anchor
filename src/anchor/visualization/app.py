@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from anchor.visualization.repository import ProvenanceRepository, default_database_path
+
+
+STATIC_DIR = Path(__file__).with_name("static")
+
+
+def create_app(database_path: str | Path | None = None) -> FastAPI:
+    repository = ProvenanceRepository(database_path)
+    app = FastAPI(title="Anchor Provenance Explorer", version="0.1.0")
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
+
+    @app.get("/api/workflows")
+    def workflows() -> dict:
+        try:
+            return {"database": str(repository.database_path), "workflows": repository.workflows()}
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/workflows/{workflow_exec_id}/graph")
+    def graph(workflow_exec_id: str, include_interactions: bool = Query(True)) -> dict:
+        del include_interactions  # Reserved for the semantic/full graph toggle in the next iteration.
+        try:
+            return repository.graph(workflow_exec_id)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return app
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the Anchor provenance explorer")
+    parser.add_argument("--db-path", type=Path, default=default_database_path())
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+
+    import uvicorn
+
+    uvicorn.run(create_app(args.db_path), host=args.host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()

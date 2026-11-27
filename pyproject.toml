@@ -32,6 +32,13 @@ beeai = [
   "biopython==1.86",
   "python-dotenv",
 ]
+ui = [
+  "fastapi==0.120.3",
+  "uvicorn>=0.30",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"anchor.visualization" = ["static/*.html", "static/*.js", "static/*.css"]

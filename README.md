@@ -118,6 +118,26 @@ ANCHOR_PERSISTENCE_BACKEND=sqlite
 
 `ANCHOR_OUTPUT_PATH` controls where Anchor writes its own provenance outputs. The default is `.anchor`.
 
+### Provenance Explorer
+
+Anchor includes a small read-only visual explorer for the default SQLite provenance database. It shows the
+workflow model as an interactive graph and lets you inspect workflow, entity, task, interaction, and intention
+nodes. Run it with the optional UI dependencies:
+
+```bash
+uv sync --extra ui --no-editable --reinstall-package anchor-agentic-provenance
+uv run --no-sync python -m anchor.visualization.app --db-path .anchor/workflow_db.sqlite
+```
+
+Then open `http://127.0.0.1:8765`. The explorer never writes to the database. The first version is intended for
+completed workflow executions; live trace updates will require incremental persistence in the collector.
+If the workflow was run under an experiment directory, pass that database explicitly, for example
+`.anchor/experiments/hf_smoke/workflow_db.sqlite`.
+
+On macOS, if `uv run` reports `No module named 'anchor'`, use the commands above. The non-editable rebuild avoids
+a hidden editable-install path issue in some local Python environments and `--no-sync` keeps the rebuilt package
+instead of replacing it with a stale editable installation.
+
 `ANCHOR_PERSISTENCE_BACKEND` controls telemetry persistence. The default is `sqlite`, which writes directly to `.anchor/workflow_db.sqlite`. Use `tinydb` only when you want the legacy TinyDB capture path. Both backends use the same Anchor persistence interface.
 
 ### 2. Configure Ollama (optional alternative)
@@ -324,7 +344,11 @@ from anchor.sailor import (
 )
 ```
 
-The BeeAI phylogenetic subtrees example also creates a Sailor provenance agent and gives it to the orchestrator as a `provenance_agent` handoff tool. The orchestrator can consult it before delegating workflow steps. If no SQLite history exists, Sailor reports that clearly and avoids inventing recommendations.
+The BeeAI phylogenetic subtrees example can enable a Sailor provenance agent with
+`ANCHOR_SAILOR_ENABLED=true`. When enabled, each specialist receives a
+`provenance_agent` handoff and can consult historical tool performance before
+choosing among equivalent domain tools. If no SQLite history exists, Sailor
+reports that clearly and avoids inventing recommendations.
 
 ## Synthetic Tool Selection Example
 

@@ -23,4 +23,6 @@ cp .env.example .env
 uv run python -m examples.beeai.phylogenetic_subtrees.main
 ```
 
-The example expects Ollama to be available with the model configured in `examples/beeai/phylogenetic_subtrees/constants.py`.
+The workflow uses Groq by default (`GROQ_API_KEY` and `ANCHOR_LLM`). Set
+`ANCHOR_SAILOR_ENABLED=true` after provenance exists if specialists should consult
+Sailor before choosing among equivalent tools. Leave it false for a baseline run.

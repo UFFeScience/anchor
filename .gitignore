@@ -32,3 +32,4 @@ examples/commons/complex_phylogenetic_subtree/data/output/align
 examples/commons/complex_phylogenetic_subtree/data/output/validated-files
 
 .website/
+build/

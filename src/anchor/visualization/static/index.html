@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anchor Provenance Explorer</title>
+    <link rel="stylesheet" href="/static/theme.css" />
+    <script src="https://unpkg.com/cytoscape@3.31.2/dist/cytoscape.min.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">ANCHOR</div>
+        <h1>Provenance Explorer</h1>
+      </div>
+      <div class="toolbar">
+        <label for="workflow-select">Execution</label>
+        <select id="workflow-select"></select>
+        <span class="view-label">View</span>
+        <div class="view-toggle" role="group" aria-label="Graph view">
+          <button class="view-button" data-view="hierarchy" type="button">Hierarchy</button>
+          <button class="view-button active" data-view="full" type="button">Full model</button>
+        </div>
+        <button id="fit-button" type="button">Fit graph</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="section-heading">Model</div>
+        <label class="search-label" for="search">Search nodes</label>
+        <input id="search" type="search" placeholder="agent, task, tool..." />
+        <div class="legend">
+          <div class="legend-item"><span class="shape-swatch workflow-shape"></span>Workflow</div>
+          <div class="legend-item"><span class="shape-swatch entity-shape"></span>Entity</div>
+          <div class="legend-item"><span class="shape-swatch task-shape"></span>Task</div>
+          <div class="legend-item"><span class="shape-swatch interaction-shape"></span>Interaction</div>
+          <div class="legend-item"><span class="shape-swatch intention-shape"></span>Intention</div>
+        </div>
+        <div id="summary" class="summary"></div>
+      </aside>
+
+      <section class="graph-panel">
+        <div id="status" class="status">Loading provenance…</div>
+        <div id="cy" aria-label="Interactive provenance graph"></div>
+      </section>
+
+      <aside class="details-panel">
+        <div class="section-heading">Selected element</div>
+        <div id="details" class="details empty">Click a node to inspect it.</div>
+      </aside>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
