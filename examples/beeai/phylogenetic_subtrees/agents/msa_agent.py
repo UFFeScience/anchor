@@ -19,6 +19,8 @@ def create_msa_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
         name="msa_agent",
         description=(
             "You are a multiple sequence alignment specialist. "
+            "If provenance_agent is available, consult it once before choosing a tool. "
+            "Pass exactly: mafft_sequence_alignment, muscle_sequence_alignment, clustalw_sequence_alignment. "
             "The alignment tools take an empty JSON object {}; never invent input_dir or output_dir arguments. "
             "Run MSA on the supplied validated FASTA directory. Call mafft_sequence_alignment first; "
             "if it fails, call muscle_sequence_alignment or clustalw_sequence_alignment. "

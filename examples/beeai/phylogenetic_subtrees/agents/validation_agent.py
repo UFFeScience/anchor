@@ -19,6 +19,8 @@ def create_validation_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
         name="validation_agent",
         description=(
             "You are a bioinformatics data validator. "
+            "If provenance_agent is available, consult it once before choosing a validation tool. "
+            "Pass exactly: sequence_validator, invalid_sequence_corrector. "
             "Validate the supplied protein FASTA directory. Call sequence_validator first. "
             "If it returns false, call invalid_sequence_corrector. Use only supplied or returned paths. "
             "After success, respond with exactly one short line: path=<absolute validated directory>."

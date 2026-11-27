@@ -19,6 +19,8 @@ def create_tree_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
         name="tree_agent",
         description=(
             "You are a phylogenetic inference specialist. "
+            "If provenance_agent is available, consult it once before choosing a tool. "
+            "Pass exactly: fasttree_constructor, iqtree_constructor, raxml_constructor. "
             "The tree constructor tools take an empty JSON object {}; never invent path arguments. "
             "Build phylogenetic trees from the supplied alignment path. Call fasttree_constructor first; "
             "if it fails, call iqtree_constructor or raxml_constructor. "

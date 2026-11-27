@@ -21,6 +21,45 @@ DEFAULT_BEEAI_LLM = "groq:openai/gpt-oss-120b"
 logger = logging.getLogger(__name__)
 
 
+def _compact_agent_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Keep agent-facing Sailor evidence small; full provenance remains in SQLite."""
+    compact = {
+        key: result[key]
+        for key in ("sqlite_path", "has_data", "policy", "workflow_goal", "message", "tool_count")
+        if key in result
+    }
+
+    def summary(item: dict[str, Any]) -> dict[str, Any]:
+        return {
+            key: item[key]
+            for key in (
+                "tool_name", "invocation_count", "success_count", "failure_count",
+                "failure_rate", "average_duration_seconds", "recommendation_text",
+            )
+            if key in item
+        }
+
+    if isinstance(result.get("tools"), list):
+        compact["tools"] = [summary(item) for item in result["tools"] if isinstance(item, dict)]
+    if isinstance(result.get("recommendations"), list):
+        compact["recommendations"] = []
+        for item in result["recommendations"]:
+            if not isinstance(item, dict):
+                continue
+            recommendation = {key: item[key] for key in ("recommended_tool", "recommendation") if key in item}
+            recommendation["evidence"] = [
+                summary(evidence) for evidence in item.get("evidence", []) if isinstance(evidence, dict)
+            ]
+            compact["recommendations"].append(recommendation)
+    if isinstance(result.get("failures"), list):
+        compact["failures"] = [
+            {key: failure[key] for key in ("tool_name", "status", "timestamp") if key in failure}
+            for failure in result["failures"] if isinstance(failure, dict)
+        ]
+        compact["failure_count"] = result.get("failure_count", len(compact["failures"]))
+    return compact
+
+
 def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Path | None = None):
     """Create a BeeAI RequirementAgent backed by deterministic Sailor query tools."""
 
@@ -80,7 +119,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             "Pass candidate tool names in the tool_names argument; do not pass a generic task field. "
             "Use exact MCP tool names when available. "
             "Use this to inspect invocation counts, success counts, failure counts, failure rates, "
-            "average duration, and recent outputs."
+            "and average duration. Call exactly one provenance query per task. Never query provenance_agent itself."
         ),
     )
     def tool_performance(tool_names: list[str] | None = None, purpose: str | None = None) -> StringToolOutput:
@@ -104,7 +143,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             },
             result,
         )
-        return StringToolOutput(json.dumps(result))
+        return StringToolOutput(json.dumps(_compact_agent_result(result)))
 
     @tool(
         name="get_tool_failures",
@@ -134,7 +173,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             },
             result,
         )
-        return StringToolOutput(json.dumps(result))
+        return StringToolOutput(json.dumps(_compact_agent_result(result)))
 
     @tool(
         name="compare_tools",
@@ -166,7 +205,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             },
             result,
         )
-        return StringToolOutput(json.dumps(result))
+        return StringToolOutput(json.dumps(_compact_agent_result(result)))
 
     @tool(
         name="get_execution_recommendations",
@@ -200,7 +239,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             },
             result,
         )
-        return StringToolOutput(json.dumps(result))
+        return StringToolOutput(json.dumps(_compact_agent_result(result)))
 
     # think_tool = ThinkTool()
     if llm is None:
@@ -229,6 +268,8 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             "failure rate, prior successes, prior failures, recent failures, and duration when timestamps exist. "
             f"The active recommendation policy is {sailor_policy}. "
             "Recommend tool choices only when historical data supports the recommendation. "
+            "For each request, call exactly one deterministic provenance query tool, then return a concise "
+            "recommendation in at most two sentences. Never query the provenance_agent or other internal tools. "
             f"Ignore internal framework tools/stages such as: {', '.join(ignored_tool_names)}. "
             f"Ignore provenance rows whose target entity type is: {', '.join(ignored_entity_types)}. "
             "If the SQLite database does not exist or no relevant history exists, say that clearly and do not "

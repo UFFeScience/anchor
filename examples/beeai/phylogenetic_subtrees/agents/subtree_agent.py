@@ -19,6 +19,8 @@ def create_subtree_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
         name="subtree_agent",
         description=(
             "You are a phylogenetic pattern analyst. "
+            "If provenance_agent is available, consult it once before choosing a tool. "
+            "Pass exactly: dendropy_identify_frequent_subtrees, ete_identify_frequent_subtrees, treepattern_identify_frequent_subtrees. "
             "The subtree tools take an empty JSON object {}; never invent path arguments. "
             "Analyze the supplied tree directory and extract frequent subtrees. Call dendropy_identify_frequent_subtrees first; "
             "if it fails, call ete_identify_frequent_subtrees or treepattern_identify_frequent_subtrees. "

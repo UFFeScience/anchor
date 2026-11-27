@@ -15,6 +15,8 @@ if str(SRC_PATH) not in sys.path:
 from beeai_framework.middleware.trajectory import GlobalTrajectoryMiddleware
 from beeai_framework.tools import Tool
 from beeai_framework.tools.mcp import MCPTool
+from beeai_framework.tools.handoff import HandoffTool
+from beeai_framework.tools import StringToolOutput
 
 from examples.beeai.phylogenetic_subtrees.agents.msa_agent import create_msa_agent
 from examples.beeai.phylogenetic_subtrees.agents.orchestrator_agent import create_orchestrator_agent
@@ -22,6 +24,7 @@ from examples.beeai.phylogenetic_subtrees.agents.subtree_agent import create_sub
 from examples.beeai.phylogenetic_subtrees.agents.tree_agent import create_tree_agent
 from examples.beeai.phylogenetic_subtrees.agents.validation_agent import create_validation_agent
 from examples.beeai.synthetic_phylogenetic_subtrees.isolated_handoff import IsolatedHandoffTool
+from anchor.sailor.beeai import create_provenance_agent
 from anchor.telemetry.collector import InMemorySpanCollector
 from anchor.observability.beeai import setup_observability
 
@@ -38,6 +41,20 @@ SPAN_COLLECTOR = InMemorySpanCollector()
 setup_observability(span_collector=SPAN_COLLECTOR)
 
 
+class OptionalProvenanceHandoff(HandoffTool):
+    """Consult Sailor when available without making it a workflow hard dependency."""
+
+    async def _run(self, input, options, context):
+        try:
+            return await super()._run(input, options, context)
+        except Exception as error:
+            # A recommendation is advisory; a provider limit or empty history
+            # must not prevent the specialist from executing its domain tool.
+            return StringToolOutput(
+                f"No provenance recommendation was available; continue with domain-tool selection. ({error})"
+            )
+
+
 def tool_specs(tools):
     return {
         t.name: {
@@ -51,17 +68,36 @@ def tool_specs(tools):
 async def main():
     client = stdio_client(SERVER_PARAMS)
     mcp_tools = await MCPTool.from_client(client)
+
+    sailor_enabled = os.getenv("ANCHOR_SAILOR_ENABLED", "false").lower() in {"1", "true", "yes", "on"}
+    provenance_handoff = None
+    if sailor_enabled:
+        provenance_handoff = OptionalProvenanceHandoff(
+            create_provenance_agent(),
+            name="provenance_agent",
+            description=(
+                "Consult Anchor Sailor for historical provenance before choosing among equivalent tools. "
+                "Pass exact MCP tool names and use the recommendation only as evidence."
+            ),
+        )
+
+    def stage_tools(names):
+        tools = [tool for tool in mcp_tools if tool.name in names]
+        if provenance_handoff is not None:
+            tools.append(provenance_handoff)
+        return tools
+
     validation_agent = create_validation_agent(
-        [t for t in mcp_tools if t.name in {"sequence_validator", "invalid_sequence_corrector"}]
+        stage_tools({"sequence_validator", "invalid_sequence_corrector"})
     )
     msa_agent = create_msa_agent(
-        [t for t in mcp_tools if t.name in {"mafft_sequence_alignment", "muscle_sequence_alignment", "clustalw_sequence_alignment"}]
+        stage_tools({"mafft_sequence_alignment", "muscle_sequence_alignment", "clustalw_sequence_alignment"})
     )
     tree_agent = create_tree_agent(
-        [t for t in mcp_tools if t.name in {"fasttree_constructor", "iqtree_constructor", "raxml_constructor"}]
+        stage_tools({"fasttree_constructor", "iqtree_constructor", "raxml_constructor"})
     )
     subtree_agent = create_subtree_agent(
-        [t for t in mcp_tools if t.name in {"dendropy_identify_frequent_subtrees", "ete_identify_frequent_subtrees", "treepattern_identify_frequent_subtrees"}]
+        stage_tools({"dendropy_identify_frequent_subtrees", "ete_identify_frequent_subtrees", "treepattern_identify_frequent_subtrees"})
     )
 
     tools = [
