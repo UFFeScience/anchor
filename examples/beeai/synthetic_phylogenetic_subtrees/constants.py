@@ -3,12 +3,13 @@ from pathlib import Path
 from typing import Any
 from dotenv import load_dotenv
 from beeai_framework.backend.chat import ChatModel
+from anchor.llm import create_resilient_llm
 
 
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 
 
-DEFAULT_LLM = "ollama:granite3.3:8b"
+DEFAULT_LLM = "groq:openai/gpt-oss-120b"
 
 
 # def _normalize_llm_name(value: str) -> str:
@@ -49,4 +50,4 @@ LLM = os.getenv("ANCHOR_LLM", DEFAULT_LLM)
 
 def create_llm(name: str | None = None) -> Any:
     resolved_name = name or os.getenv("ANCHOR_LLM", DEFAULT_LLM)
-    return ChatModel.from_name(resolved_name)
+    return create_resilient_llm(resolved_name)

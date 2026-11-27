@@ -6,13 +6,13 @@ from beeai_framework.agents.requirement.requirements.conditional import Conditio
 from beeai_framework.tools.mcp import MCPTool
 from beeai_framework.tools.think import ThinkTool
 
-from examples.beeai.synthetic_tool_selection.constants import OLLAMA_LLM
+from examples.beeai.synthetic_tool_selection.constants import LLM
 from examples.beeai.synthetic_tool_selection.agents.requirements import require_stage_tool_before_final_answer
 
 
 def create_extraction_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
-        llm = OLLAMA_LLM
+        llm = LLM
 
     mcp_tools.append(ThinkTool())
 

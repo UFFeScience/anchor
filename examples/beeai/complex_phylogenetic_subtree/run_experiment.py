@@ -193,7 +193,7 @@ def build_parser() -> argparse.ArgumentParser:
             "ANCHOR_OUTPUT_PATH is still used for writing provenance from this experiment."
         ),
     )
-    parser.add_argument("--llm", help="LLM used by the workflow agents, e.g. ollama:granite3.3:8b.")
+    parser.add_argument("--llm", help="LLM used by the workflow agents, e.g. groq:openai/gpt-oss-120b.")
     parser.add_argument(
         "--sailor-llm",
         help="LLM used by the Sailor provenance agent. Defaults to --llm when omitted.",

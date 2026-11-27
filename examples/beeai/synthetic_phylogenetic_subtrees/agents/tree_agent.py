@@ -6,32 +6,28 @@ from beeai_framework.agents.requirement import RequirementAgent
 from beeai_framework.agents.requirement.requirements.conditional import ConditionalRequirement
 
 from examples.beeai.synthetic_phylogenetic_subtrees.constants import create_llm
+from examples.beeai.synthetic_phylogenetic_subtrees.agents.requirements import require_stage_tool_before_final_answer
+from examples.commons.synthetic_phylogenetic_subtrees.tool_profiles import STAGE_TOOLS
 
 
 def create_tree_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
         llm = create_llm()
 
-    mcp_tools.append(ThinkTool())
-
     return RequirementAgent(
         llm=llm,
         tools=mcp_tools,
-        requirements=[],
+        requirements=[require_stage_tool_before_final_answer(STAGE_TOOLS["tree_construction"])],
         final_answer_as_tool=False,
         name="tree_agent",
         role="phylogenetic inference specialist",
         instructions=(
-            "You are responsible for constructing phylogenetic trees from multiple sequence alignment results. "
-            "You will receive a path containing alignment files. "
-            "Use the available tool to generate phylogenetic trees. "
-            "Return the path where the tree results are stored. "
-            "Do not attempt to generate trees without valid alignment input. "
-            "Do not create new directories. Only use paths provided as input or returned by tools. "
-            "Limit yourself to the task you received. "
-            "If provenance_agent is available, consult it before choosing between alignment tools. "
-            "If the selected tool succeeds, do not call another tool with the same objective; stop and return the "
-            "alignment output path. If the selected tool fails with an execution error, try another alignment tool "
-            "rather than stopping immediately. "
+            "Construct phylogenetic trees only. Do not coordinate later workflow stages. "
+            "If provenance_agent is available, consult it before choosing among tree construction tools. "
+            "Use exactly one tree construction tool unless it fails with an execution error; then try another tree construction tool. "
+            "If a tool succeeds, stop immediately. "
+            "Final response must be exactly one line copied from the successful tool result and must contain path= followed by the actual absolute path. "
+            "Never return placeholders such as path=... or describe next actions. "
+            "Never discuss subtree analysis or missing downstream tools."
         ),
     )

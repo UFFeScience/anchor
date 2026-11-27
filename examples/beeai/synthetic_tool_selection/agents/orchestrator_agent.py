@@ -3,12 +3,12 @@ from beeai_framework.agents.requirement import RequirementAgent
 from beeai_framework.agents.requirement.requirements.conditional import ConditionalRequirement
 from beeai_framework.tools.think import ThinkTool
 
-from examples.beeai.synthetic_tool_selection.constants import OLLAMA_LLM
+from examples.beeai.synthetic_tool_selection.constants import LLM
 
 
 def create_orchestrator_agent(tools, llm=None) -> BaseAgent:
     if not llm:
-        llm = OLLAMA_LLM
+        llm = LLM
 
     tools.append(ThinkTool())
 

@@ -11,7 +11,6 @@ from beeai_framework.tools.mcp import MCPTool
 from beeai_framework.tools.handoff import HandoffTool
 
 from anchor.sailor.beeai import create_provenance_agent
-from examples.beeai.complex_phylogenetic_subtree.constants import OLLAMA_LLM
 from examples.beeai.complex_phylogenetic_subtree.agents.msa_agent import create_msa_agent
 from examples.beeai.complex_phylogenetic_subtree.agents.orchestrator_agent import create_orchestrator_agent
 from examples.beeai.complex_phylogenetic_subtree.agents.subtree_agent import create_subtree_agent
@@ -77,7 +76,7 @@ async def main():
     provenance_handoff = None
     if sailor_enabled:
         provenance_handoff = HandoffTool(
-            create_provenance_agent(llm=OLLAMA_LLM),
+            create_provenance_agent(),
             name="provenance_agent",
             description=(
                 "Ask Anchor Sailor for provenance evidence before choosing among tools for the current specialist task."

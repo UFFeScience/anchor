@@ -37,6 +37,31 @@ assets/                 Images and diagrams
 tests/                  Test suite placeholder
 ```
 
+## Default model: Groq
+
+All BeeAI examples and Sailor default to `groq:openai/gpt-oss-120b`, using
+`GROQ_API_KEY` through BeeAI's native Groq adapter. No additional provider package
+is required beyond the BeeAI dependencies. Groq does not use `OPENAI_API_KEY` or
+`OPENAI_API_BASE`, so existing Hugging Face settings can remain configured.
+
+With `GROQ_API_KEY` already exported, run from the repository root:
+
+```bash
+export ANCHOR_LLM=groq:openai/gpt-oss-120b
+export ANCHOR_SAILOR_LLM=groq:openai/gpt-oss-120b
+uv run --extra beeai python -m examples.beeai.synthetic_phylogenetic_subtrees.main
+```
+
+These exports override model selections left in an existing `.env`. If no model
+is configured, Groq is selected automatically. `ANCHOR_SAILOR_LLM` is optional;
+when unset, Sailor follows `ANCHOR_LLM`.
+
+Other providers remain available: set `ANCHOR_LLM=ollama:granite3.3:8b` for Ollama,
+or `ANCHOR_LLM=openai:openai/gpt-oss-20b` with the Hugging Face router's
+`OPENAI_API_KEY` and `OPENAI_API_BASE`. Set or unset `ANCHOR_SAILOR_LLM` accordingly.
+The Ollama setup below is only needed when choosing that provider; MAFFT is still
+required by the phylogenetic workflows.
+
 ## Install
 
 Anchor uses `pyproject.toml` and can be installed with `uv`.
@@ -95,7 +120,7 @@ ANCHOR_PERSISTENCE_BACKEND=sqlite
 
 `ANCHOR_PERSISTENCE_BACKEND` controls telemetry persistence. The default is `sqlite`, which writes directly to `.anchor/workflow_db.sqlite`. Use `tinydb` only when you want the legacy TinyDB capture path. Both backends use the same Anchor persistence interface.
 
-### 2. Configure Ollama
+### 2. Configure Ollama (optional alternative)
 
 The BeeAI example currently uses the model configured in:
 
@@ -103,10 +128,10 @@ The BeeAI example currently uses the model configured in:
 examples/beeai/phylogenetic_subtrees/constants.py
 ```
 
-By default:
+To select Ollama instead of the Groq default:
 
-```python
-OLLAMA_LLM = "ollama:granite3.3:8b"
+```bash
+export ANCHOR_LLM=ollama:granite3.3:8b
 ```
 
 Start Ollama in one terminal:

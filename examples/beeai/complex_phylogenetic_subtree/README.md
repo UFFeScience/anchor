@@ -22,7 +22,8 @@ From the repository root:
 uv sync --extra beeai
 brew install mafft
 cp .env.example .env
-export ANCHOR_LLM=ollama:granite3.3:8b
+export ANCHOR_LLM=groq:openai/gpt-oss-120b
+# GROQ_API_KEY must be set in the environment or .env.
 export ANCHOR_SAILOR_ENABLED=false
 uv run python -m examples.beeai.complex_phylogenetic_subtree.main
 ```

@@ -6,35 +6,28 @@ from beeai_framework.agents.requirement import RequirementAgent
 from beeai_framework.agents.requirement.requirements.conditional import ConditionalRequirement
 
 from examples.beeai.synthetic_phylogenetic_subtrees.constants import create_llm
+from examples.beeai.synthetic_phylogenetic_subtrees.agents.requirements import require_stage_tool_before_final_answer
+from examples.commons.synthetic_phylogenetic_subtrees.tool_profiles import STAGE_TOOLS
 
     
 def create_validation_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
         llm = create_llm()
 
-    mcp_tools.append(ThinkTool())
-
     return RequirementAgent(
         llm=llm,
         tools=mcp_tools,
-        requirements=[],
+        requirements=[require_stage_tool_before_final_answer(STAGE_TOOLS["validation"])],
         final_answer_as_tool=False,
         name="validation_agent",
         role="bioinformatics data validator",
         instructions=(
-            "You are responsible for validating protein sequences in FASTA format. "
-            "Your task is to ensure that all sequences in the provided path are valid. "
-            "Use the available tools to validate the sequences. "
-            "If invalid sequences are detected, you must correct them using the appropriate tool. "
-            "Always return a valid path containing only corrected and validated FASTA files. "
-            "Do not proceed unless the sequences are valid. "
-            "Do not create unsolicited directories or subdirectories. "
-            "Only use file paths explicitly provided by the user or returned by tools. "
-            "If you need a path and none is provided, ask the user."
-            "Limit yourself to the task you received. "
-            "If provenance_agent is available, consult it before choosing between alignment tools. "
-            "If the selected tool succeeds, do not call another tool with the same objective; stop and return the "
-            "alignment output path. If the selected tool fails with an execution error, try another alignment tool "
-            "rather than stopping immediately. "
+            "Validate or prepare protein FASTA files only. Do not coordinate later workflow stages. "
+            "If provenance_agent is available, consult it before choosing among validation tools. "
+            "Use exactly one validation tool unless it fails with an execution error; then try another validation tool. "
+            "If a tool succeeds, stop immediately. "
+            "Final response must be exactly one line copied from the successful tool result and must contain path= followed by the actual absolute path. "
+            "Never return placeholders such as path=... or describe next actions. "
+            "Never discuss alignment, tree construction, subtree analysis, next steps, or missing downstream tools."
         ),
     )

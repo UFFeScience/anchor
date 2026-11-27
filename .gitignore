@@ -13,7 +13,7 @@ venv/
 # core
 .anchor/
 anchor_files/
-temp/
+.temp/
 
 # use cases
 examples/commons/phylogenetic_subtrees/data/output/*.json
@@ -31,4 +31,4 @@ examples/commons/complex_phylogenetic_subtree/data/output/*.json
 examples/commons/complex_phylogenetic_subtree/data/output/align
 examples/commons/complex_phylogenetic_subtree/data/output/validated-files
 
-website/
+.website/

@@ -2,30 +2,26 @@ from typing import List
 from beeai_framework.tools.mcp import MCPTool
 from beeai_framework.tools.think import ThinkTool
 from beeai_framework.agents.base import BaseAgent
-from beeai_framework.agents.requirement import RequirementAgent
-from beeai_framework.agents.requirement.requirements.conditional import ConditionalRequirement
+from beeai_framework.agents.lite import LiteAgent
 
-from examples.beeai.phylogenetic_subtrees.constants import OLLAMA_LLM
+from examples.beeai.phylogenetic_subtrees.constants import LLM
 
 
 def create_subtree_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
-        llm = OLLAMA_LLM
+        llm = LLM
 
     mcp_tools.append(ThinkTool())
 
-    return RequirementAgent(
+    return LiteAgent(
         llm=llm,
         tools=mcp_tools,
-        requirements=[ConditionalRequirement(ThinkTool, force_after="Tool", consecutive_allowed=False)],
         name="subtree_agent",
-        role="phylogenetic pattern analyst",
-        instructions=(
-            "You are responsible for analyzing phylogenetic tree ensembles and identifying frequent subtrees. "
-            "You will receive a path containing previously generated phylogenetic trees. "
-            "Use the available tool to extract frequent subtrees. "
-            "Return the path containing the analysis results. "
-            "Do not proceed if tree data is not available. "
-            "Do not create directories or assume paths. Only use paths provided or returned by tools. "
+        description=(
+            "You are a phylogenetic pattern analyst. "
+            "The subtree tools take an empty JSON object {}; never invent path arguments. "
+            "Analyze the supplied tree directory and extract frequent subtrees. Call dendropy_identify_frequent_subtrees first; "
+            "if it fails, call ete_identify_frequent_subtrees or treepattern_identify_frequent_subtrees. "
+            "try another only if it fails. After success, respond exactly: path=<absolute result path>."
         ),
     )

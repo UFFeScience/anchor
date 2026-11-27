@@ -5,13 +5,13 @@ from beeai_framework.agents.base import BaseAgent
 from beeai_framework.agents.requirement import RequirementAgent
 from beeai_framework.agents.requirement.requirements.conditional import ConditionalRequirement
 
-from examples.beeai.complex_phylogenetic_subtree.constants import OLLAMA_LLM
+from examples.beeai.complex_phylogenetic_subtree.constants import LLM
 from examples.beeai.complex_phylogenetic_subtree.agents.requirements import require_stage_tool_before_final_answer
 
 
 def create_subtree_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
-        llm = OLLAMA_LLM
+        llm = LLM
 
     # mcp_tools.append(ThinkTool())
 

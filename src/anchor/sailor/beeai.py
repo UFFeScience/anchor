@@ -17,7 +17,7 @@ from anchor.sailor.queries import (
 )
 
 
-DEFAULT_BEEAI_LLM = "ollama:granite3.3:8b"
+DEFAULT_BEEAI_LLM = "groq:openai/gpt-oss-120b"
 logger = logging.getLogger(__name__)
 
 
@@ -203,8 +203,15 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
         return StringToolOutput(json.dumps(result))
 
     # think_tool = ThinkTool()
+    if llm is None:
+        from anchor.llm import create_resilient_llm
+
+        llm = create_resilient_llm(
+            os.getenv("ANCHOR_SAILOR_LLM") or os.getenv("ANCHOR_LLM") or DEFAULT_BEEAI_LLM
+        )
+
     return RequirementAgent(
-        llm=llm or os.getenv("ANCHOR_SAILOR_LLM") or os.getenv("ANCHOR_LLM") or DEFAULT_BEEAI_LLM,
+        llm=llm,
         tools=[
             tool_performance,
             tool_failures,

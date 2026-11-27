@@ -11,6 +11,7 @@ from beeai_framework.tools.mcp import MCPTool
 from beeai_framework.tools.handoff import HandoffTool
 
 from anchor.sailor.beeai import create_provenance_agent
+from examples.beeai.synthetic_phylogenetic_subtrees.isolated_handoff import IsolatedHandoffTool
 from examples.beeai.synthetic_phylogenetic_subtrees.constants import create_llm
 from examples.beeai.synthetic_phylogenetic_subtrees.agents.msa_agent import create_msa_agent
 from examples.beeai.synthetic_phylogenetic_subtrees.agents.orchestrator_agent import create_orchestrator_agent
@@ -74,47 +75,39 @@ async def main():
     tree_agent = create_tree_agent(stage_tools("tree_construction"))
     subtree_agent = create_subtree_agent(stage_tools("subtree_analysis"))
 
-    # tools = [
-    #     HandoffTool(
-    #         validation_agent,
-    #         name="validation_agent",
-    #         description=(
-    #             "Validate or prepare the input protein FASTA directory. Input: a FASTA directory path. "
-    #             "Output: path to the validated FASTA directory."
-    #         ),
-    #     ),
-    #     HandoffTool(
-    #         msa_agent,
-    #         name="msa_agent",
-    #         description=(
-    #             "Run multiple sequence alignment on a validated FASTA directory. Input: validated FASTA directory "
-    #             "path. Output: path to the alignment output directory."
-    #         ),
-    #     ),
-    #     HandoffTool(
-    #         tree_agent,
-    #         name="tree_agent",
-    #         description=(
-    #             "Construct phylogenetic tree files from the alignment output directory. Input: alignment directory "
-    #             "path. Output: path to the directory containing generated tree files. Do not request a specific "
-    #             "output filename or format."
-    #         ),
-    #     ),
-    #     HandoffTool(
-    #         subtree_agent,
-    #         name="subtree_agent",
-    #         description=(
-    #             "Extract frequent phylogenetic subtrees from a directory containing generated tree files. Input: tree "
-    #             "output directory path. Output: path to the final frequent-subtrees result file."
-    #         ),
-    #     ),
-    # ]
-    # 
     tools = [
-        HandoffTool(validation_agent, name="validation_agent"),
-        HandoffTool(msa_agent, name="msa_agent"),
-        HandoffTool(tree_agent, name="tree_agent"),
-        HandoffTool(subtree_agent, name="subtree_agent"),
+        IsolatedHandoffTool(
+            validation_agent,
+            name="validation_agent",
+            description=(
+                "Validate or prepare the input protein FASTA directory. Input: FASTA directory path. "
+                "Output: validated FASTA directory path."
+            ),
+        ),
+        IsolatedHandoffTool(
+            msa_agent,
+            name="msa_agent",
+            description=(
+                "Run multiple sequence alignment. Input: validated FASTA directory path. "
+                "Output: alignment output directory path."
+            ),
+        ),
+        IsolatedHandoffTool(
+            tree_agent,
+            name="tree_agent",
+            description=(
+                "Construct phylogenetic trees. Input: alignment output directory path. "
+                "Output: tree output directory path."
+            ),
+        ),
+        IsolatedHandoffTool(
+            subtree_agent,
+            name="subtree_agent",
+            description=(
+                "Extract frequent phylogenetic subtrees. Input: tree output directory path. "
+                "Output: final frequent-subtrees result file path."
+            ),
+        ),
     ]
     orchestrator_agent = create_orchestrator_agent(tools)
 

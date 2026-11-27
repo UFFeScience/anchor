@@ -5,12 +5,12 @@ from beeai_framework.agents.base import BaseAgent
 from beeai_framework.agents.requirement import RequirementAgent
 from beeai_framework.agents.requirement.requirements.conditional import ConditionalRequirement
 
-from examples.beeai.complex_phylogenetic_subtree.constants import OLLAMA_LLM
+from examples.beeai.complex_phylogenetic_subtree.constants import LLM
 
 
 def create_orchestrator_agent(tools, llm=None) -> BaseAgent:
     if not llm:
-        llm = OLLAMA_LLM
+        llm = LLM
 
     tools.append(ThinkTool())
 
