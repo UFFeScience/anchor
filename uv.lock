@@ -245,6 +245,7 @@ dependencies = [
     { name = "opentelemetry-exporter-otlp" },
     { name = "opentelemetry-sdk" },
     { name = "prov" },
+    { name = "psutil" },
     { name = "rdflib" },
     { name = "tinydb" },
 ]
@@ -276,6 +277,7 @@ requires-dist = [
     { name = "opentelemetry-exporter-otlp", specifier = "==1.39.1" },
     { name = "opentelemetry-sdk", specifier = "==1.39.1" },
     { name = "prov", specifier = "==2.1.1" },
+    { name = "psutil", specifier = ">=5.9" },
     { name = "python-dotenv", marker = "extra == 'beeai'" },
     { name = "rdflib", specifier = ">=7.6.0" },
     { name = "tinydb", specifier = "==4.8.2" },

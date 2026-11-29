@@ -26,7 +26,7 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
     def workflows() -> dict:
         try:
             return {"database": str(repository.database_path), "workflows": repository.workflows()}
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, RuntimeError) as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.get("/api/workflows/{workflow_exec_id}/graph")
@@ -34,7 +34,7 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
         del include_interactions  # Reserved for the semantic/full graph toggle in the next iteration.
         try:
             return repository.graph(workflow_exec_id)
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, RuntimeError) as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc

@@ -14,7 +14,7 @@ from beeai_framework.tools.mcp import MCPTool
 
 from anchor.observability.beeai import setup_observability
 from anchor.sailor.beeai import create_provenance_agent
-from anchor.telemetry.collector import InMemorySpanCollector
+from anchor.telemetry import SpanCollector
 from examples.beeai.synthetic_tool_selection.agents.cleaning_agent import create_cleaning_agent
 from examples.beeai.synthetic_tool_selection.agents.extraction_agent import create_extraction_agent
 from examples.beeai.synthetic_tool_selection.agents.orchestrator_agent import create_orchestrator_agent
@@ -31,7 +31,7 @@ SERVER_PARAMS = StdioServerParameters(
     args=["-m", "examples.commons.synthetic_tool_selection.mcp.server"],
 )
 
-SPAN_COLLECTOR = InMemorySpanCollector()
+SPAN_COLLECTOR = SpanCollector()
 setup_observability(span_collector=SPAN_COLLECTOR)
 
 

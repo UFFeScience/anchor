@@ -1,17 +1,23 @@
 :root {
   color-scheme: dark;
-  --bg: #0b1020;
-  --surface: #11182a;
-  --surface-2: #172238;
-  --border: #26344d;
-  --text: #e7edf7;
-  --muted: #8d9bb3;
+  --bg: #071321;
+  --surface: #0b1b2d;
+  --surface-2: #102a43;
+  --border: #1c4163;
+  --text: #e9f4fb;
+  --muted: #8ea8bc;
   --accent: #f2b84b;
-  --agent: #9b8afb;
-  --tool: #55d6d2;
-  --task: #f2b84b;
-  --interaction: #7d8da8;
-  --intention: #ef8cae;
+  --brand-blue: #0b63a6;
+  --agent: #7f9fbd;
+  --tool: #69a9a1;
+  --user: #8f9fb4;
+  --system: #7e8fa6;
+  --task: #9b9ac8;
+  --interaction: #f2b84b;
+  --intention: #d58da9;
+  --relation: #718eb4;
+  --attribute: #70b39e;
+  --value: #b49ac7;
 }
 
 * { box-sizing: border-box; }
@@ -29,6 +35,9 @@ body {
   min-height: 76px;
   padding: 14px 24px;
 }
+.brand-lockup { align-items: center; display: flex; gap: 10px; }
+.brand-mark { align-items: center; background: #fff; border-radius: 8px; display: flex; height: 54px; justify-content: center; overflow: hidden; width: 54px; }
+.brand-mark img { height: 100%; object-fit: contain; object-position: center; width: 100%; }
 .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .2em; }
 h1 { font-size: 20px; font-weight: 600; margin: 2px 0 0; }
 .toolbar { align-items: center; display: flex; gap: 10px; }
@@ -59,12 +68,21 @@ input { margin-bottom: 22px; width: 100%; }
 .legend-item { align-items: center; color: var(--muted); display: flex; gap: 8px; margin: 10px 0; }
 .shape-swatch { background: var(--interaction); display: inline-block; height: 14px; width: 14px; }
 .workflow-shape { background: var(--accent); border-radius: 4px; }
-.entity-shape { background: var(--agent); clip-path: polygon(50% 0%, 100% 36%, 82% 100%, 18% 100%, 0% 36%); }
+.participant-agent-shape { background: var(--agent); clip-path: polygon(50% 0%, 100% 36%, 82% 100%, 18% 100%, 0% 36%); }
+.participant-tool-shape { background: var(--tool); clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); }
+.participant-user-shape { background: var(--user); border-radius: 50%; }
+.participant-system-shape { background: var(--system); border-radius: 4px; }
+.line-swatch { border-top: 2px solid #9aa4ae; display: inline-block; height: 0; width: 18px; }
+.capability-agent-line { border-top-color: #a37fa0; border-top-style: dashed; }
+.capability-tool-line { border-top-color: #5f9382; border-top-style: dotted; }
 .task-shape { background: var(--task); border-radius: 2px; }
 .interaction-shape { background: var(--interaction); transform: rotate(45deg) scale(.78); }
 .intention-shape { background: var(--intention); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 100%, 50% 72%, 21% 100%, 32% 57%, 2% 35%, 39% 35%); }
+.relation-shape { background: var(--relation); clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+.attribute-shape { background: var(--attribute); border-radius: 50%; }
+.value-shape { background: var(--value); border-radius: 4px; }
 .summary { border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; margin-top: 22px; padding-top: 16px; }
-.graph-panel { min-width: 0; position: relative; }
+.graph-panel { background: radial-gradient(circle at 50% 34%, rgba(11, 99, 166, .11), transparent 48%); min-width: 0; position: relative; }
 #cy { height: 100%; width: 100%; }
 .status { color: var(--muted); left: 20px; position: absolute; top: 16px; z-index: 2; }
 .details.empty { color: var(--muted); }

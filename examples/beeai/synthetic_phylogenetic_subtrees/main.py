@@ -19,7 +19,7 @@ from examples.beeai.synthetic_phylogenetic_subtrees.agents.subtree_agent import 
 from examples.beeai.synthetic_phylogenetic_subtrees.agents.tree_agent import create_tree_agent
 from examples.beeai.synthetic_phylogenetic_subtrees.agents.validation_agent import create_validation_agent
 from examples.commons.synthetic_phylogenetic_subtrees.tool_profiles import STAGE_TOOLS
-from anchor.telemetry.collector import InMemorySpanCollector
+from anchor.telemetry import SpanCollector
 from anchor.observability.beeai import setup_observability
 
 
@@ -31,7 +31,7 @@ SERVER_PARAMS = StdioServerParameters(
 )
 
 
-SPAN_COLLECTOR = InMemorySpanCollector()
+SPAN_COLLECTOR = SpanCollector()
 setup_observability(span_collector=SPAN_COLLECTOR)
 
 

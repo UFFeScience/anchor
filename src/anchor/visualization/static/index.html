@@ -9,17 +9,21 @@
   </head>
   <body>
     <header class="topbar">
-      <div>
-        <div class="eyebrow">ANCHOR</div>
-        <h1>Provenance Explorer</h1>
+      <div class="brand-lockup">
+        <div class="brand-mark"><img src="/static/anchor.png" alt="Anchor logo" /></div>
+        <div>
+          <div class="eyebrow">ANCHOR</div>
+          <h1>Provenance Explorer</h1>
+        </div>
       </div>
       <div class="toolbar">
         <label for="workflow-select">Execution</label>
         <select id="workflow-select"></select>
         <span class="view-label">View</span>
         <div class="view-toggle" role="group" aria-label="Graph view">
+          <button class="view-button active" data-view="interaction" type="button">Interaction flow</button>
           <button class="view-button" data-view="hierarchy" type="button">Hierarchy</button>
-          <button class="view-button active" data-view="full" type="button">Full model</button>
+          <button class="view-button" data-view="full" type="button">Full model</button>
         </div>
         <button id="fit-button" type="button">Fit graph</button>
       </div>
@@ -29,13 +33,21 @@
       <aside class="sidebar">
         <div class="section-heading">Model</div>
         <label class="search-label" for="search">Search nodes</label>
-        <input id="search" type="search" placeholder="agent, task, tool..." />
+        <input id="search" type="search" placeholder="interaction, agent, task..." />
         <div class="legend">
           <div class="legend-item"><span class="shape-swatch workflow-shape"></span>Workflow</div>
-          <div class="legend-item"><span class="shape-swatch entity-shape"></span>Entity</div>
+          <div class="legend-item"><span class="shape-swatch participant-agent-shape"></span>Agent participant</div>
+          <div class="legend-item"><span class="shape-swatch participant-tool-shape"></span>Tool participant</div>
+          <div class="legend-item"><span class="shape-swatch participant-user-shape"></span>User participant</div>
+          <div class="legend-item"><span class="shape-swatch participant-system-shape"></span>System participant</div>
+          <div class="legend-item"><span class="line-swatch capability-agent-line"></span>Agent capability</div>
+          <div class="legend-item"><span class="line-swatch capability-tool-line"></span>Tool capability</div>
           <div class="legend-item"><span class="shape-swatch task-shape"></span>Task</div>
           <div class="legend-item"><span class="shape-swatch interaction-shape"></span>Interaction</div>
           <div class="legend-item"><span class="shape-swatch intention-shape"></span>Intention</div>
+          <div class="legend-item"><span class="shape-swatch relation-shape"></span>Relation</div>
+          <div class="legend-item"><span class="shape-swatch attribute-shape"></span>Attribute</div>
+          <div class="legend-item"><span class="shape-swatch value-shape"></span>Value</div>
         </div>
         <div id="summary" class="summary"></div>
       </aside>
