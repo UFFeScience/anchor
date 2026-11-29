@@ -8,7 +8,7 @@ from typing import Any, Iterable, Mapping, Optional
 
 from opentelemetry.sdk.trace import ReadableSpan
 
-from anchor.telemetry.legacy_collector import (
+from anchor.telemetry.span_helpers import (
     _extract_declared_capability_specs,
     _jsonable,
     _span_attr,

@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
-from anchor.sailor.config import get_ignored_entity_types, get_ignored_tool_names, is_ignored_tool_name
+from anchor.sailor.config import get_ignored_participant_types, get_ignored_tool_names, is_ignored_tool_name
 from examples.commons.synthetic_phylogenetic_subtrees.tool_profiles import TOOL_TO_STAGE
 
 
@@ -42,7 +42,7 @@ def collect_runs(sqlite_path: Path, condition: str, sailor_policy: str, sailor_e
         return []
 
     ignored_tool_names = get_ignored_tool_names()
-    ignored_entity_types = get_ignored_entity_types()
+    ignored_entity_types = get_ignored_participant_types()
 
     with sqlite3.connect(sqlite_path) as connection:
         connection.row_factory = sqlite3.Row
@@ -61,7 +61,7 @@ def collect_runs(sqlite_path: Path, condition: str, sailor_policy: str, sailor_e
             call
             for call in tool_calls
             if not is_ignored_tool_name(call["tool_name"], ignored_tool_names)
-            and (call.get("entity_type") or "").lower().strip() not in ignored_entity_types
+            and (call.get("participant_type") or "").lower().strip() not in ignored_entity_types
         ]
 
         stages = _stage_metrics(domain_tool_calls)
@@ -165,14 +165,14 @@ def _load_tool_calls(sqlite_path: Path, workflow_exec_id: str) -> list[dict[str,
             SELECT
                 i.interaction_id,
                 i.timestamp,
-                e.name AS tool_name,
-                e.type AS entity_type,
+                p.name AS tool_name,
+                p.type AS participant_type,
                 t.status,
                 t.started_at,
                 t.ended_at,
                 t.output_json
             FROM interactions i
-            LEFT JOIN entities e ON i.target_entity_id = e.entity_id
+            LEFT JOIN participants p ON i.target_participant_id = p.participant_id
             LEFT JOIN task_executions t ON i.related_task_exec_id = t.task_exec_id
             WHERE i.workflow_exec_id = ?
               AND i.type = 'tool_invocation'
@@ -185,7 +185,7 @@ def _load_tool_calls(sqlite_path: Path, workflow_exec_id: str) -> list[dict[str,
             "interaction_id": row["interaction_id"],
             "timestamp": row["timestamp"],
             "tool_name": row["tool_name"] or "unknown_tool",
-            "entity_type": row["entity_type"],
+            "participant_type": row["participant_type"],
             "status": row["status"],
             "started_at": row["started_at"],
             "ended_at": row["ended_at"],

@@ -84,7 +84,7 @@ Keep the same model fixed across the three 50-run conditions. That makes the Sai
 Anchor persistence:
 
 ```bash
-export ANCHOR_PERSISTENCE_BACKEND=sqlite
+export ANCHOR_DB_PATH=.anchor/experiments/dev/workflow_db.sqlite
 ```
 
 Experiment output path:
@@ -126,8 +126,8 @@ export SYNTHETIC_PHYLO_TIME_SCALE=1.0
 Before running the full experiment, run a single development workflow:
 
 ```bash
-export ANCHOR_PERSISTENCE_BACKEND=sqlite
 export ANCHOR_OUTPUT_PATH=.anchor/experiments/dev
+export ANCHOR_DB_PATH=.anchor/experiments/dev/workflow_db.sqlite
 export ANCHOR_SAILOR_ENABLED=true
 export ANCHOR_SAILOR_POLICY=speed_reliability
 export SYNTHETIC_PHYLO_TIME_SCALE=1.0

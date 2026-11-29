@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from anchor.sailor.config import get_ignored_entity_types, get_ignored_tool_names, is_ignored_tool_name
+from anchor.sailor.config import get_ignored_participant_types, get_ignored_tool_names, is_ignored_tool_name
 
 
 DEFAULT_SQLITE_FILENAME = "workflow_db.sqlite"
@@ -20,11 +20,22 @@ FAILED_STATUSES = {"failed", "error", "errored"}
 SUCCESS_STATUSES = {"completed", "success", "succeeded"}
 DEFAULT_POLICY = "reliability"
 SUPPORTED_POLICIES = {"reliability", "speed", "speed_reliability"}
+TOOL_NAME_ALIASES = {
+    "mafft": "mafft_sequence_alignment",
+    "clustalomega": "clustalw_sequence_alignment",
+    "clustalw": "clustalw_sequence_alignment",
+    "muscle": "muscle_sequence_alignment",
+    "fasttree": "fasttree_constructor",
+    "iqtree": "iqtree_constructor",
+    "raxml": "raxml_constructor",
+}
 
 
 def default_sqlite_path() -> Path:
     """Return Anchor's default SQLite provenance path."""
-
+    configured = os.getenv("ANCHOR_DB_PATH")
+    if configured:
+        return Path(configured)
     return Path(os.getenv("ANCHOR_OUTPUT_PATH", ".anchor")) / DEFAULT_SQLITE_FILENAME
 
 
@@ -38,18 +49,13 @@ def get_tool_performance(
 ) -> dict[str, Any]:
     """Summarize historical tool invocation performance from Anchor SQLite provenance."""
 
-    if type(tool_names) == list:
-        for tool in tool_names:
-            if tool.lower() == "mafft":
-                tool = "mafft_sequence_alignment"
-            if tool.lower() == "clustalomega" or tool.lower() == "clustalw":
-                tool = "clustalw_sequence_alignment"
-            if tool.lower() == "muscle":
-                tool = "muscle_sequence_alignment"
+    tool_names = _normalize_tool_aliases(tool_names)
 
     resolved_path = _resolve_sqlite_path(sqlite_path)
     if not resolved_path.exists():
         return _no_data_response(resolved_path, "SQLite provenance database was not found.")
+    if not _is_canonical_database(resolved_path):
+        return _no_data_response(resolved_path, "SQLite database does not contain the canonical Anchor provenance schema.")
 
     rows = _load_tool_invocations(
         resolved_path,
@@ -96,6 +102,8 @@ def get_tool_failures(
     resolved_path = _resolve_sqlite_path(sqlite_path)
     if not resolved_path.exists():
         return _no_data_response(resolved_path, "SQLite provenance database was not found.")
+    if not _is_canonical_database(resolved_path):
+        return _no_data_response(resolved_path, "SQLite database does not contain the canonical Anchor provenance schema.")
 
     rows = [
         row
@@ -142,14 +150,7 @@ def compare_tools(
 ) -> dict[str, Any]:
     """Rank tools by reliability first, then duration, then historical usage."""
 
-    if type(tool_names) == list:
-        for tool in tool_names:
-            if tool.lower() == "mafft":
-                tool = "mafft_sequence_alignment"
-            if tool.lower() == "clustalomega" or tool.lower() == "clustalw":
-                tool = "clustalw_sequence_alignment"
-            if tool.lower() == "muscle":
-                tool = "muscle_sequence_alignment"
+    tool_names = _normalize_tool_aliases(tool_names)
 
     performance = get_tool_performance(
         sqlite_path=sqlite_path,
@@ -195,14 +196,7 @@ def get_execution_recommendations(
 ) -> dict[str, Any]:
     """Recommend execution choices for the currently available tools."""
 
-    if type(available_tools) == list:
-        for tool in available_tools:
-            if tool.lower() == "mafft":
-                tool = "mafft_sequence_alignment"
-            if tool.lower() == "clustalomega" or tool.lower() == "clustalw":
-                tool = "clustalw_sequence_alignment"
-            if tool.lower() == "muscle":
-                tool = "muscle_sequence_alignment"
+    available_tools = _normalize_tool_aliases(available_tools)
 
     purpose_filter = None if available_tools else workflow_goal
     comparison = compare_tools(
@@ -275,7 +269,7 @@ def _load_tool_invocations(
 ) -> list[dict[str, Any]]:
     requested_names = _normalize_names(tool_names)
     ignored_names = get_ignored_tool_names(ignored_tool_names)
-    ignored_types = get_ignored_entity_types(ignored_entity_types)
+    ignored_types = get_ignored_participant_types(ignored_entity_types)
     purpose_value = purpose.lower().strip() if purpose else None
 
     with sqlite3.connect(sqlite_path) as connection:
@@ -286,9 +280,9 @@ def _load_tool_invocations(
                 i.interaction_id,
                 i.timestamp,
                 i.payload_json,
-                e.name AS entity_name,
-                e.type AS entity_type,
-                e.description AS entity_description,
+                p.name AS participant_name,
+                p.type AS participant_type,
+                p.description AS participant_description,
                 t.task_exec_id,
                 t.status,
                 t.input_json,
@@ -296,7 +290,7 @@ def _load_tool_invocations(
                 t.started_at,
                 t.ended_at
             FROM interactions i
-            LEFT JOIN entities e ON i.target_entity_id = e.entity_id
+            LEFT JOIN participants p ON i.target_participant_id = p.participant_id
             LEFT JOIN task_executions t ON i.related_task_exec_id = t.task_exec_id
             WHERE i.type = ?
             ORDER BY i.timestamp DESC
@@ -310,7 +304,7 @@ def _load_tool_invocations(
         for row in invocations
         if not is_ignored_tool_name(row["tool_name"], ignored_names)
         and row["tool_name"].lower().strip() not in INVALID_RECOMMENDATION_TOOL_NAMES
-        and (row.get("entity_type") or "").lower().strip() not in ignored_types
+        and (row.get("participant_type") or "").lower().strip() not in ignored_types
     ]
 
     if requested_names is not None:
@@ -322,7 +316,7 @@ def _load_tool_invocations(
             row
             for row in invocations
             if purpose_value in row["tool_name"].lower()
-            or purpose_value in (row.get("entity_description") or "").lower()
+            or purpose_value in (row.get("participant_description") or "").lower()
             or purpose_value in _safe_json_text(row.get("payload")).lower()
         ]
 
@@ -333,7 +327,7 @@ def _row_to_invocation(row: sqlite3.Row) -> dict[str, Any]:
     payload = _parse_json(row["payload_json"])
     output = _parse_json(row["output_json"])
     input_value = _parse_json(row["input_json"])
-    tool_name = row["entity_name"] or _tool_name_from_payload(payload) or "unknown_tool"
+    tool_name = row["participant_name"] or _tool_name_from_payload(payload) or "unknown_tool"
 
     return {
         "interaction_id": row["interaction_id"],
@@ -341,13 +335,27 @@ def _row_to_invocation(row: sqlite3.Row) -> dict[str, Any]:
         "timestamp": row["timestamp"],
         "payload": payload,
         "tool_name": tool_name,
-        "entity_type": row["entity_type"],
-        "entity_description": row["entity_description"],
+        "participant_type": row["participant_type"],
+        "participant_description": row["participant_description"],
         "status": row["status"],
         "input": input_value,
         "output": output,
         "duration_seconds": _duration_seconds(row["started_at"], row["ended_at"]),
     }
+
+
+def _is_canonical_database(sqlite_path: Path) -> bool:
+    """Return whether a database exposes the participant-oriented schema."""
+
+    try:
+        with sqlite3.connect(sqlite_path) as connection:
+            tables = {
+                row[0]
+                for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+            }
+    except sqlite3.Error:
+        return False
+    return {"participants", "interactions", "task_executions"}.issubset(tables)
 
 
 def _tool_name_from_payload(payload: Any) -> str | None:
@@ -377,6 +385,21 @@ def _normalize_names(tool_names: str | list[str] | tuple[str, ...] | set[str] | 
         names = list(tool_names)
     normalized = {name.lower().strip() for name in names if name and name.strip()}
     return normalized or None
+
+
+def _normalize_tool_aliases(
+    names: str | list[str] | tuple[str, ...] | set[str] | None,
+) -> str | list[str] | tuple[str, ...] | set[str] | None:
+    if names is None:
+        return None
+    if isinstance(names, str):
+        return TOOL_NAME_ALIASES.get(names.lower().strip(), names)
+    converted = [TOOL_NAME_ALIASES.get(name.lower().strip(), name) for name in names]
+    if isinstance(names, tuple):
+        return tuple(converted)
+    if isinstance(names, set):
+        return set(converted)
+    return converted
 
 
 def _group_by_tool(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:

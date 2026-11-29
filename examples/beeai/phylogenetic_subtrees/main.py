@@ -145,6 +145,7 @@ async def main():
     response = await orchestrator_agent.run(
         (
             "You are the workflow coordinator. Coordinate exactly four handoffs in this order: "
+            "Before the first handoff, call think exactly once and briefly state the next stage and input path. "
             "validation_agent, msa_agent, tree_agent, subtree_agent. Delegate one stage at a time, "
             "pass each returned path to the next stage, and do not perform bioinformatics yourself. "
             "If validation returns {\"result\": true}, reuse the original input directory and continue. "

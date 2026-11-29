@@ -16,7 +16,6 @@ dependencies = [
   "opentelemetry-sdk==1.39.1",
   "opentelemetry-exporter-otlp==1.39.1",
   "psutil>=5.9",
-  "tinydb==4.8.2",
   "prov==2.1.1",
   "openinference-instrumentation-beeai==0.1.15",
   "arize-phoenix[evals]>=13.18.2",
@@ -36,10 +35,11 @@ beeai = [
 ui = [
   "fastapi==0.120.3",
   "uvicorn>=0.30",
+  "python-dotenv",
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"anchor.visualization" = ["static/*.html", "static/*.js", "static/*.css"]
+"anchor.visualization" = ["static/*.html", "static/*.js", "static/*.css", "static/*.png"]

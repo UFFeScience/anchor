@@ -363,11 +363,10 @@ The recommendation is passed as context to the stage agent through the orchestra
 The intended validation loop is:
 
 1. Run the synthetic BeeAI workflow several times.
-2. Anchor captures provenance into TinyDB.
-3. Export TinyDB to SQLite.
-4. Sailor queries SQLite.
-5. The provenance agent recommends tools based on prior executions.
-6. Later workflow executions can use those recommendations.
+2. Anchor captures provenance directly into SQLite.
+3. Sailor queries SQLite.
+4. The provenance agent recommends tools based on prior executions.
+5. Later workflow executions can use those recommendations.
 
 In commands:
 
@@ -380,7 +379,6 @@ uv run python -m examples.beeai.synthetic_tool_selection.main
 uv run python -m examples.beeai.synthetic_tool_selection.main
 uv run python -m examples.beeai.synthetic_tool_selection.main
 
-uv run python -m anchor.telemetry.persistence.tinydb_to_sql
 ```
 
 Then query Sailor directly:
@@ -391,25 +389,13 @@ uv run python -c "from anchor.sailor import compare_tools; print(compare_tools(t
 
 ## Important Notes
 
-The SQLite export currently recreates the SQLite file from the TinyDB JSON file. Therefore, repeated workflow executions should accumulate in:
-
-```text
-.anchor/workflow_db.json
-```
-
-Then, after enough executions, export once:
-
-```bash
-uv run python -m anchor.telemetry.persistence.tinydb_to_sql
-```
-
-The resulting SQLite database is:
+Repeated workflow executions accumulate in the canonical SQLite database:
 
 ```text
 .anchor/workflow_db.sqlite
 ```
 
-Sailor reads from SQLite, not TinyDB.
+Sailor reads from the same SQLite database directly.
 
 ## What This Use Case Demonstrates
 

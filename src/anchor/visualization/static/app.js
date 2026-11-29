@@ -4,14 +4,14 @@ let currentPayload;
 let currentView = "interaction";
 
 const colors = {
-  workflow: "#d0ad68",
-  participant: "#7f9fbd",
-  task: "#9b9ac8",
+  workflow: "#c89d55",
+  participant: "#86a9c7",
+  task: "#6f98ba",
   interaction: "#f2b84b",
-  intention: "#d58da9",
-  relation: "#718eb4",
-  attribute: "#70b39e",
-  attribute_value: "#b49ac7",
+  intention: "#cf88a8",
+  relation: "#7897bb",
+  attribute: "#65b7ae",
+  attribute_value: "#a995d1",
 };
 
 function withoutNulls(value) {
@@ -33,6 +33,59 @@ function formatValue(value) {
   return String(value);
 }
 
+const referenceFields = {
+  source_participant_id: ["source_participant", "participant"],
+  target_participant_id: ["target_participant", "participant"],
+  created_by_participant_id: ["created_by_participant", "participant"],
+  assigned_to_participant_id: ["assigned_to_participant", "participant"],
+  supervisor_id: ["supervisor", "participant"],
+  owner_participant_id: ["owner_participant", "participant"],
+  created_by_interaction_id: ["created_by_interaction", "interaction"],
+  caused_by_interaction_id: ["caused_by_interaction", "interaction"],
+  based_on_intention_id: ["based_on_intention", "intention"],
+  related_task_exec_id: ["related_task", "task"],
+  parent_task_exec_id: ["parent_task", "task"],
+  workflow_exec_id: ["workflow_execution", "workflow"],
+};
+
+const identityFields = new Set([
+  "id", "participant_id", "interaction_id", "intention_id", "task_id", "task_exec_id",
+  "workflow_id", "workflow_exec_id", "capability_id", "relation_id", "attribute_id",
+  "attribute_value_id", "source_participant_id", "target_participant_id", "created_by_participant_id",
+  "assigned_to_participant_id", "supervisor_id", "owner_participant_id", "created_by_interaction_id",
+  "caused_by_interaction_id", "based_on_intention_id", "related_task_exec_id", "parent_task_exec_id",
+]);
+
+function resolveReferences(data) {
+  const nodes = currentPayload?.nodes || [];
+  const idFieldByKind = {
+    workflow: "workflow_exec_id",
+    participant: "participant_id",
+    interaction: "interaction_id",
+    intention: "intention_id",
+    task: "task_exec_id",
+    relation: "relation_id",
+    attribute: "attribute_id",
+    attribute_value: "attribute_value_id",
+  };
+  const byKindAndId = new Map(
+    nodes.map((node) => {
+      const idField = idFieldByKind[node.data.kind];
+      return [`${node.data.kind}:${idField ? node.data[idField] || "" : ""}`, node.data];
+    }),
+  );
+  const result = { ...data };
+  Object.entries(referenceFields).forEach(([field, [label, kind]]) => {
+    const value = data[field];
+    if (!value) return;
+    const referenced = byKindAndId.get(`${kind}:${value}`);
+    result[label] = referenced?.label || referenced?.name || value;
+    delete result[field];
+  });
+  identityFields.forEach((field) => delete result[field]);
+  return result;
+}
+
 function showDetails(data) {
   const details = document.getElementById("details");
   const title = data.label || data.id;
@@ -50,6 +103,7 @@ function showDetails(data) {
     if (target_participant_name) participantData.target_participant = target_participant_name;
     displayData = { ...participantData, ...rest };
   }
+  displayData = resolveReferences(displayData);
   const rows = Object.entries(displayData)
     .filter(([key, value]) => (
       !["id", "kind", "label", "source_participant_name", "target_participant_name"].includes(key)
@@ -80,7 +134,7 @@ function renderGraph(payload) {
     if (!visibleNodeIds.has(data.source) || !visibleNodeIds.has(data.target)) return false;
     if (currentView === "full") return true;
     if (currentView === "interaction") {
-    return ["workflow_participant", "supervisor", "interaction_source", "interaction_target", "related_task", "task_created_by", "assigned_to", "parent_task", "caused_by", "based_on", "root"].includes(data.kind);
+    return ["workflow_participant", "supervisor", "interaction_source", "interaction_target", "related_task", "task_created_by", "assigned_to", "parent_task", "caused_by", "based_on", "generates", "root"].includes(data.kind);
     }
     return ["workflow_participant", "supervisor", "capability_agent", "capability_tool"].includes(data.kind);
   });
@@ -91,14 +145,14 @@ function renderGraph(payload) {
     elements: currentElements,
     layout: { name: "preset", fit: true, padding: 90 },
     style: [
-      { selector: "node", style: { "background-color": (node) => node.data("kind") === "participant" ? participantColor(node.data("type")) : colors[node.data("kind")] || "#71829f", "label": "data(label)", "color": "#e9f4fb", "font-size": 10, "text-wrap": "wrap", "text-max-width": 120, "text-valign": "bottom", "text-margin-y": 9, "border-width": 1, "border-color": "#587089", "width": 30, "height": 30 } },
+      { selector: "node", style: { "background-color": (node) => node.data("kind") === "participant" ? participantColor(node.data("type")) : colors[node.data("kind")] || "#71829f", "label": "data(label)", "color": "#e9f4fb", "font-size": 10, "text-wrap": "wrap", "text-max-width": 140, "text-valign": "bottom", "text-margin-y": 10, "border-width": 1, "border-color": "#587089", "width": 32, "height": 32 } },
       { selector: "node[kind = 'workflow']", style: { "shape": "round-rectangle", "width": 52, "height": 36, "font-size": 12, "font-weight": "bold", "border-color": "#f0cf8a" } },
       { selector: "node[kind = 'participant']", style: { "shape": "pentagon", "width": 40, "height": 40 } },
       { selector: "node[kind = 'participant'][type = 'tool']", style: { "shape": "hexagon", "width": 36, "height": 36 } },
       { selector: "node[kind = 'participant'][type = 'user']", style: { "shape": "ellipse", "width": 36, "height": 36 } },
       { selector: "node[kind = 'participant'][type = 'system']", style: { "shape": "round-rectangle", "width": 36, "height": 30 } },
       { selector: "node[kind = 'task']", style: { "shape": "rectangle", "width": 38, "height": 32 } },
-      { selector: "node[kind = 'interaction']", style: { "shape": "diamond", "background-color": "#f2b84b", "border-color": "#ffe2a2", "border-width": 2, "width": 42, "height": 42, "font-size": 11, "font-weight": "bold", "text-max-width": 130, "text-margin-y": 12, "opacity": 1 } },
+      { selector: "node[kind = 'interaction']", style: { "shape": "diamond", "background-color": "#f2b84b", "border-color": "#ffe2a2", "border-width": 2, "width": 46, "height": 46, "font-size": 12, "font-weight": "bold", "text-max-width": 150, "text-margin-y": 13, "opacity": 1 } },
       { selector: "node[kind = 'intention']", style: { "shape": "star", "width": 42, "height": 42 } },
       { selector: "node[kind = 'relation']", style: { "shape": "octagon", "width": 34, "height": 34, "font-size": 9 } },
       { selector: "node[kind = 'attribute']", style: { "shape": "ellipse", "width": 30, "height": 30, "font-size": 9 } },
@@ -108,11 +162,13 @@ function renderGraph(payload) {
       { selector: "edge[kind = 'supervisor'], edge[kind = 'workflow_participant']", style: { "line-color": "#7b8792", "target-arrow-color": "#c6ced5", "width": 1.8 } },
       { selector: "edge[kind = 'capability_agent']", style: { "line-color": "#a37fa0", "target-arrow-color": "#d4afcf", "line-style": "dashed", "width": 1.8 } },
       { selector: "edge[kind = 'capability_tool']", style: { "line-color": "#5f9382", "target-arrow-color": "#9bc2b0", "line-style": "dotted", "width": 1.8 } },
-      { selector: "edge[kind = 'interaction_source'], edge[kind = 'interaction_target'], edge[kind = 'caused_by']", style: { "line-color": "#b18b45", "target-arrow-color": "#d2b66e", "width": 1.8, "opacity": .8 } },
+      { selector: "edge[kind = 'interaction_source'], edge[kind = 'interaction_target'], edge[kind = 'caused_by']", style: { "line-color": "#c9a65b", "target-arrow-color": "#d8bd7a", "width": 2, "opacity": .86 } },
       { selector: "edge[kind = 'related_task'], edge[kind = 'task_created_by'], edge[kind = 'assigned_to'], edge[kind = 'parent_task']", style: { "line-color": "#9e8762", "target-arrow-color": "#d7bf92", "width": 1.5 } },
       { selector: "edge[kind = 'task_input_relation'], edge[kind = 'task_output_relation']", style: { "line-color": "#8c98a7", "target-arrow-color": "#bdc5ce", "line-style": "dashed" } },
       { selector: "edge[kind = 'relation_attribute'], edge[kind = 'attribute_value']", style: { "line-color": "#789184", "target-arrow-color": "#a8c4b1", "line-style": "dotted", "opacity": .7 } },
       { selector: "edge[kind = 'caused_by']", style: { "line-style": "dashed" } },
+      { selector: "edge[kind = 'generates']", style: { "line-color": "#d28aa9", "target-arrow-color": "#efb6cf", "width": 1.8 } },
+      { selector: "edge[kind = 'based_on']", style: { "line-color": "#b7789a", "target-arrow-color": "#e2a8c2", "line-style": "dashed", "width": 1.8 } },
       { selector: ".faded", style: { "opacity": .12 } },
       { selector: ".highlighted", style: { "border-width": 3, "border-color": "#ffffff", "opacity": 1 } },
     ],
@@ -132,20 +188,44 @@ function positionNodes(nodes) {
   if (currentView === "hierarchy") {
     const positions = new Map();
     const workflow = nodes.find((node) => node.data.kind === "workflow");
-    if (workflow) positions.set(workflow.data.id, { x: 140, y: 80 });
+    if (workflow) positions.set(workflow.data.id, { x: 500, y: 70 });
     const agents = nodes.filter((node) => node.data.kind === "participant" && node.data.type === "agent");
     const tools = nodes.filter((node) => node.data.kind === "participant" && node.data.type === "tool");
     const placeColumn = (items, x) => {
-      const columns = items.length > 10 ? 2 : 1;
+      const columns = items.length > 8 ? 2 : 1;
       items.forEach((node, index) => {
         const column = index % columns;
         const row = Math.floor(index / columns);
-        positions.set(node.data.id, { x: x + column * 150, y: 170 + row * 112 });
+        positions.set(node.data.id, { x: x + column * 170, y: 170 + row * 138 });
       });
     };
     placeColumn(agents, 330);
     placeColumn(tools, 720);
-    for (const node of nodes) node.position = positions.get(node.data.id) || { x: 140, y: 80 };
+    for (const node of nodes) node.position = positions.get(node.data.id) || { x: 500, y: 70 };
+    return nodes;
+  }
+  if (currentView === "interaction") {
+    const positions = new Map();
+    const workflow = nodes.find((node) => node.data.kind === "workflow");
+    const interactions = nodes
+      .filter((node) => node.data.kind === "interaction")
+      .sort((left, right) => (left.data.sequence || 0) - (right.data.sequence || 0));
+    if (workflow) positions.set(workflow.data.id, { x: 540, y: 55 });
+    interactions.forEach((node, index) => positions.set(node.data.id, { x: 540, y: 135 + index * 142 }));
+
+    const participantGroups = ["user", "system", "agent", "tool"];
+    participantGroups.forEach((type, groupIndex) => {
+      const group = nodes.filter((node) => node.data.kind === "participant" && node.data.type === type);
+      const x = groupIndex < 2 ? 150 + groupIndex * 130 : 900 + (groupIndex - 2) * 130;
+      group.forEach((node, index) => positions.set(node.data.id, { x, y: 125 + index * 126 }));
+    });
+    nodes.filter((node) => node.data.kind === "task").forEach((node, index) => {
+      positions.set(node.data.id, { x: 1100, y: 135 + index * 142 });
+    });
+    nodes.filter((node) => node.data.kind === "intention").forEach((node, index) => {
+      positions.set(node.data.id, { x: 150, y: 135 + index * 142 });
+    });
+    for (const node of nodes) node.position = positions.get(node.data.id) || { x: 540, y: 55 };
     return nodes;
   }
   const laneOrder = currentView === "interaction"
@@ -160,7 +240,7 @@ function positionNodes(nodes) {
   for (const kind of laneOrder) {
     const lane = grouped.get(kind) || [];
     const columns = lane.length > 12 ? 2 : 1;
-    const rowGap = ["interaction", "attribute", "attribute_value"].includes(kind) ? 96 : 124;
+    const rowGap = ["interaction", "attribute", "attribute_value"].includes(kind) ? 132 : 142;
     lane.forEach((node, index) => {
       const column = index % columns;
       const row = Math.floor(index / columns);
@@ -192,11 +272,11 @@ function isInteractionNode(data) {
 }
 
 function participantColor(type) {
-  if (type === "agent") return "#7f9fbd";
-  if (type === "tool") return "#69a9a1";
-  if (type === "user") return "#8f9fb4";
-  if (type === "system") return "#7e8fa6";
-  return "#71829a";
+  if (type === "agent") return "#86a9c7";
+  if (type === "tool") return "#65b7ae";
+  if (type === "user") return "#a0b5cf";
+  if (type === "system") return "#718db1";
+  return "#7897bb";
 }
 
 async function loadWorkflows() {

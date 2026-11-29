@@ -33,8 +33,8 @@ Each condition should use its own SQLite database:
 ## Run One Workflow
 
 ```bash
-export ANCHOR_PERSISTENCE_BACKEND=sqlite
 export ANCHOR_OUTPUT_PATH=.anchor/experiments/dev
+export ANCHOR_DB_PATH=.anchor/experiments/dev/workflow_db.sqlite
 export ANCHOR_SAILOR_ENABLED=true
 export ANCHOR_SAILOR_POLICY=speed_reliability
 

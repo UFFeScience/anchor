@@ -16,12 +16,7 @@ By default, it looks for:
 ${ANCHOR_OUTPUT_PATH:-.anchor}/workflow_db.sqlite
 ```
 
-That SQLite database is produced either by:
-
-- exporting Anchor's TinyDB capture with `anchor.telemetry.persistence.tinydb_to_sql`; or
-- writing directly through Anchor's SQLite persistence layer.
-
-Sailor does not query TinyDB.
+That SQLite database is written directly by Anchor's canonical provenance persistence layer.
 
 ## Main Idea
 
@@ -112,7 +107,7 @@ Sailor currently queries these Anchor tables:
 ```text
 task_executions
 interactions
-entities
+participants
 workflow_executions
 ```
 
@@ -124,7 +119,7 @@ interactions.type = "tool_invocation"
 
 Sailor joins tool invocation interactions with related task execution records when available. That allows it to combine:
 
-- tool identity from `entities`;
+- tool identity from `participants`;
 - task status from `task_executions`;
 - timestamps from `task_executions`;
 - input/output payloads from tasks and interactions.
@@ -363,7 +358,7 @@ By default, it ignores:
   - `get_tool_failures`
   - `compare_tools`
   - `get_execution_recommendations`
-- provenance rows whose target entity type is `agent`.
+- provenance rows whose target participant type is `agent`.
 
 This prevents recommendations such as "use final_answer" or "use provenance_agent" and keeps the ranking focused on workflow/domain tools.
 
@@ -375,10 +370,10 @@ Add ignored tool names with:
 export ANCHOR_SAILOR_IGNORED_TOOLS=debug_tool,internal_router
 ```
 
-Add ignored entity types with:
+Add ignored participant types with:
 
 ```bash
-export ANCHOR_SAILOR_IGNORED_ENTITY_TYPES=agent,router
+export ANCHOR_SAILOR_IGNORED_PARTICIPANT_TYPES=agent,router
 ```
 
 You can also pass ignore lists directly:
@@ -471,18 +466,12 @@ No matching tool invocation history was found. I cannot recommend a tool from pr
 
 ## Running Against Local Provenance
 
-Run a workflow several times so Anchor accumulates TinyDB provenance:
+Run a workflow several times so Anchor accumulates SQLite provenance:
 
 ```bash
 uv run python -m examples.beeai.synthetic_tool_selection.main
 uv run python -m examples.beeai.synthetic_tool_selection.main
 uv run python -m examples.beeai.synthetic_tool_selection.main
-```
-
-Export TinyDB to SQLite:
-
-```bash
-uv run python -m anchor.telemetry.persistence.tinydb_to_sql
 ```
 
 Query Sailor:

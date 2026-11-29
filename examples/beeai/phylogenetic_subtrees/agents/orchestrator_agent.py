@@ -11,7 +11,14 @@ def create_orchestrator_agent(tools, llm=None) -> BaseAgent:
     if not llm:
         llm = LLM
 
-    tools.append(ThinkTool())
+    tools.append(
+        ThinkTool(
+            extra_instructions=(
+                "Call this exactly once before the first handoff to state the next stage and the path "
+                "you will pass to it. Do not call it again unless recovery is required."
+            )
+        )
+    )
 
     return LiteAgent(
         llm=llm,
@@ -19,6 +26,8 @@ def create_orchestrator_agent(tools, llm=None) -> BaseAgent:
         name="orchestrator_agent",
         description=(
             "You are a bioinformatics workflow coordinator. "
+            "Before the first handoff, call the think tool exactly once to state the planned next stage "
+            "and the input path. "
             "Coordinate exactly four handoffs in this order: validation_agent, msa_agent, tree_agent, "
             "subtree_agent. Delegate one stage at a time. Pass the exact path returned by each stage to "
             "the next stage. Validation may return {\"result\": true}; in that case reuse the original "

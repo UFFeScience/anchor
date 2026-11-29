@@ -113,7 +113,7 @@ The default `.env` points to the bundled sample data:
 INPUT_PATH=examples/commons/phylogenetic_subtrees/data/input/testset
 OUTPUT_PATH=examples/commons/phylogenetic_subtrees/data/output
 ANCHOR_OUTPUT_PATH=.anchor
-ANCHOR_PERSISTENCE_BACKEND=sqlite
+ANCHOR_DB_PATH=.anchor/workflow_db.sqlite
 ```
 
 `ANCHOR_OUTPUT_PATH` controls where Anchor writes its own provenance outputs. The default is `.anchor`.
@@ -121,12 +121,12 @@ ANCHOR_PERSISTENCE_BACKEND=sqlite
 ### Provenance Explorer
 
 Anchor includes a small read-only visual explorer for the default SQLite provenance database. It shows the
-workflow model as an interactive graph and lets you inspect workflow, entity, task, interaction, and intention
+workflow model as an interactive graph and lets you inspect workflow, participant, task, interaction, and intention
 nodes. Run it with the optional UI dependencies:
 
 ```bash
 uv sync --extra ui --no-editable --reinstall-package anchor-agentic-provenance
-uv run --no-sync python -m anchor.visualization.app --db-path .anchor/workflow_db.sqlite
+PYTHONPATH=src uv run --no-sync python -m anchor.visualization.app
 ```
 
 Then open `http://127.0.0.1:8765`. The explorer never writes to the database. The first version is intended for
@@ -134,11 +134,13 @@ completed workflow executions; live trace updates will require incremental persi
 If the workflow was run under an experiment directory, pass that database explicitly, for example
 `.anchor/experiments/hf_smoke/workflow_db.sqlite`.
 
-On macOS, if `uv run` reports `No module named 'anchor'`, use the commands above. The non-editable rebuild avoids
-a hidden editable-install path issue in some local Python environments and `--no-sync` keeps the rebuilt package
-instead of replacing it with a stale editable installation.
+On macOS, if `uv run` reports `No module named 'anchor'`, the Python runtime is
+usually skipping the editable `.pth` file inside the hidden `.venv` directory.
+The `PYTHONPATH=src` prefix above makes the checkout importable immediately.
+Alternatively, recreate the environment in a non-hidden directory such as
+`venv` and run `UV_PROJECT_ENVIRONMENT=venv uv sync --extra ui`.
 
-`ANCHOR_PERSISTENCE_BACKEND` controls telemetry persistence. The default is `sqlite`, which writes directly to `.anchor/workflow_db.sqlite`. Use `tinydb` only when you want the legacy TinyDB capture path. Both backends use the same Anchor persistence interface.
+Anchor uses the canonical participant-oriented SQLite schema and writes directly to `.anchor/workflow_db.sqlite` by default. Set `ANCHOR_DB_PATH` to choose another database path.
 
 ### 2. Configure Ollama (optional alternative)
 
@@ -188,116 +190,45 @@ After a successful run, Anchor and the example should create:
 
 ```text
 .anchor/workflow_db.sqlite
-examples/commons/phylogenetic_subtrees/data/output/validated-files/
-examples/commons/phylogenetic_subtrees/data/output/align/
-examples/commons/phylogenetic_subtrees/data/output/frequent-subtrees.json
+examples/commons/complex_phylogenetic_subtree/data/output/validated-files/
+examples/commons/complex_phylogenetic_subtree/data/output/align/
+examples/commons/complex_phylogenetic_subtree/data/output/frequent-subtrees.json
 ```
+
+The current multi-tool MCP server writes the alignment and subtree artifacts
+under `examples/commons/complex_phylogenetic_subtree/data/output/`; the runner
+clears both locations before a run.
 
 Anchor stores captured workflow data under `.anchor/workflow_db.sqlite` by default.
 
 If you change `ANCHOR_OUTPUT_PATH`, replace `.anchor` in the paths above with your configured directory.
 
-## Persistence Backend
+## Persistence
 
-Anchor has two implemented persistence adapters:
+Anchor persists the participant-oriented provenance model directly in SQLite. The schema includes
+`participants`, `capabilities`, `interactions`, `tasks`, `task_executions`, `relations`, `attributes`,
+and workflow execution telemetry. Records with the same provenance identifier are upserted, so repeated
+workflow executions can share one database.
 
-```text
-sqlite   Default backend. Writes directly to workflow_db.sqlite.
-tinydb   Legacy backend. Writes to workflow_db.json and can be exported to SQLite.
-```
-
-The active backend is selected with:
-
-```bash
-export ANCHOR_PERSISTENCE_BACKEND=sqlite
-```
-
-or:
-
-```bash
-export ANCHOR_PERSISTENCE_BACKEND=tinydb
-```
-
-Both adapters expose the same interface to the telemetry collector:
-
-```python
-workflow_def_table
-workflow_exec_table
-capability_table
-entity_table
-intention_table
-task_exec_table
-interaction_table
-
-serialize(model)
-save(table, model)
-update(table, model, id_field)
-get_by_id(table, field_name, value)
-```
-
-### SQLite Backend
-
-SQLite is the default:
-
-```bash
-export ANCHOR_PERSISTENCE_BACKEND=sqlite
-```
-
-Expected database:
+The default database is:
 
 ```text
 .anchor/workflow_db.sqlite
 ```
 
-The SQLite backend creates the schema if needed and preserves existing tables:
-
-```text
-create_schema(drop_existing=False)
-```
-
-Across multiple workflow executions, Anchor appends new provenance records to the same SQLite database. If a record with the same provenance id appears again, it is updated with `INSERT ... ON CONFLICT DO UPDATE`.
-
-Use SQLite when you want Sailor to query provenance directly with no export step.
-
-### TinyDB Backend
-
-TinyDB is still available as a configurable legacy backend:
-
-```bash
-export ANCHOR_PERSISTENCE_BACKEND=tinydb
-```
-
-Expected database:
-
-```text
-.anchor/workflow_db.json
-```
-
-Across multiple workflow executions, TinyDB also accumulates provenance unless the JSON file is deleted by a script or manually removed.
-
-Use TinyDB when you want to keep the older capture format. To export TinyDB to SQLite for Sailor:
-
-```bash
-uv run python -m anchor.telemetry.persistence.tinydb_to_sql
-```
-
-The export recreates the SQLite database from the current TinyDB JSON contents:
-
-```text
-.anchor/workflow_db.json -> .anchor/workflow_db.sqlite
-```
-
-So with TinyDB, run workflows multiple times first, then export when you want a SQLite snapshot.
-
-To inspect the SQLite database visually, you can install DB Browser for SQLite:
+Set `ANCHOR_DB_PATH` to use a different file. To inspect the database visually, you can install DB Browser for SQLite:
 
 ```bash
 brew install db-browser-for-sqlite
 ```
 
+The current schema is intentionally not migrated in place. If an existing
+database was created by the removed legacy collector, point `ANCHOR_DB_PATH`
+to a new file (or remove that generated database) before running a workflow.
+
 ## Reuse Provenance With Sailor
 
-Sailor is Anchor's provenance reuse layer. It reads only Anchor's SQLite database and summarizes historical tool behavior so humans or workflow agents can make better execution choices. With the default SQLite backend, no export step is required before using Sailor. With the TinyDB backend, export TinyDB to SQLite before asking Sailor for recommendations.
+Sailor is Anchor's provenance reuse layer. It reads Anchor's canonical SQLite database and summarizes historical tool behavior so humans or workflow agents can make better execution choices.
 
 By default, Sailor reads:
 
@@ -311,10 +242,10 @@ Sailor ignores internal framework tools by default, including BeeAI's `think`, `
 export ANCHOR_SAILOR_IGNORED_TOOLS=debug_tool,internal_router
 ```
 
-To ignore additional provenance target entity types:
+To ignore additional provenance target participant types:
 
 ```bash
-export ANCHOR_SAILOR_IGNORED_ENTITY_TYPES=agent,router
+export ANCHOR_SAILOR_IGNORED_PARTICIPANT_TYPES=agent,router
 ```
 
 Run direct provenance queries from Python:
@@ -380,7 +311,7 @@ Use `OUTPUT_PATH` to redirect synthetic workflow outputs and `ANCHOR_OUTPUT_PATH
 
 ## Generate PROV Artifacts
 
-To convert the captured Anchor workflow database into PROV artifacts:
+To convert the captured canonical SQLite workflow database into PROV artifacts:
 
 ```bash
 uv run python -m anchor.prov.mapper
@@ -392,6 +323,10 @@ Expected outputs:
 .anchor/prov.json
 .anchor/workflow_prov.png
 ```
+
+The exporter reads `ANCHOR_DB_PATH` when it is set, otherwise
+`${ANCHOR_OUTPUT_PATH:-.anchor}/workflow_db.sqlite`. Legacy JSON/TinyDB files
+are not migrated.
 
 If PNG generation fails, install Graphviz:
 

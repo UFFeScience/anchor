@@ -243,6 +243,48 @@ class TranslatorTests(unittest.TestCase):
         self.assertEqual(models[1].caused_by_interaction_id, delegation.interaction_id)
         self.assertEqual(tool.caused_by_interaction_id, models[1].interaction_id)
 
+    def test_think_generates_intention_used_by_following_model_call(self):
+        think = FakeSpan(
+            "think",
+            "TOOL",
+            parent=self.spans[1],
+            attributes={
+                "tool.name": "think",
+                "input.value": {"thoughts": "Validate the input before delegating."},
+                "output.value": "OK",
+            },
+            start=1.5,
+            end=1.6,
+        )
+        following_model = FakeSpan(
+            "orchestrator-follow-up",
+            "LLM",
+            parent=self.spans[1],
+            attributes={"llm.model_name": "gpt-oss-120b"},
+            start=1.7,
+            end=1.8,
+        )
+
+        bundle = SpanTranslator().translate_trace([*self.spans, think, following_model])
+        think_interaction = next(
+            item
+            for item in bundle.interactions
+            if item.type == InteractionType.tool_invocation
+            and item.payload
+            and item.payload.tool_name == "think"
+        )
+        intention = next(item for item in bundle.intentions)
+        follow_up = next(
+            item
+            for item in bundle.interactions
+            if item.type == InteractionType.model_invocation
+            and item.caused_by_interaction_id == think_interaction.interaction_id
+        )
+
+        self.assertEqual(intention.created_by_interaction_id, think_interaction.interaction_id)
+        self.assertIsNone(think_interaction.based_on_intention_id)
+        self.assertEqual(follow_up.based_on_intention_id, intention.intention_id)
+
     def test_tool_io_becomes_relations_and_attribute_values(self):
         tool = self.spans[-1]
         tool.attributes["input.value"] = {

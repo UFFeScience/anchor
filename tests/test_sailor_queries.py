@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from anchor.sailor import compare_tools, get_execution_recommendations, get_tool_failures, get_tool_performance
-from anchor.telemetry.persistence.tinydb_to_sql import create_schema
+from anchor.telemetry.persistence.provenance_schema import create_schema
 
 
 class SailorQueryTests(unittest.TestCase):
@@ -92,6 +92,15 @@ class SailorQueryTests(unittest.TestCase):
         self.assertEqual(evidence[0]["tool_name"], "alignment_a")
         self.assertIn("failure_rate", evidence[0])
 
+    def test_tool_aliases_are_normalized_for_direct_queries(self) -> None:
+        with temporary_anchor_db() as sqlite_path:
+            insert_tool_invocation(sqlite_path, "mafft_sequence_alignment", "completed")
+
+            result = get_tool_performance(sqlite_path, tool_names=["mafft"])
+
+        self.assertTrue(result["has_data"])
+        self.assertEqual(result["tools"][0]["tool_name"], "mafft_sequence_alignment")
+
     def test_recent_failures_include_snippets(self) -> None:
         with temporary_anchor_db() as sqlite_path:
             insert_tool_invocation(sqlite_path, "fragile_tool", "failed", output={"error": "timeout"})
@@ -160,20 +169,20 @@ class TemporaryAnchorDb:
         with sqlite3.connect(self.path) as connection:
             create_schema(connection, drop_existing=True)
             connection.execute(
-                "INSERT INTO workflow_definitions (workflow_def_id, name) VALUES (?, ?)",
-                ("workflow_def", "Workflow"),
+                "INSERT INTO workflows (workflow_id, name) VALUES (?, ?)",
+                ("workflow", "Workflow"),
             )
             connection.execute(
                 """
                 INSERT INTO workflow_executions (
-                    workflow_exec_id, workflow_def_id, goal, status, started_at
+                    workflow_exec_id, workflow_id, goal, status, started_at
                 )
                 VALUES (?, ?, ?, ?, ?)
                 """,
-                ("workflow_exec", "workflow_def", "test goal", "completed", "2026-01-01T00:00:00"),
+                ("workflow_exec", "workflow", "test goal", "finished", "2026-01-01T00:00:00"),
             )
             connection.execute(
-                "INSERT INTO entities (entity_id, type, name) VALUES (?, ?, ?)",
+                "INSERT INTO participants (participant_id, type, name) VALUES (?, ?, ?)",
                 ("agent", "agent", "orchestrator"),
             )
             connection.commit()
@@ -204,21 +213,25 @@ def insert_tool_invocation(
 
     with sqlite3.connect(sqlite_path) as connection:
         connection.execute(
-            "INSERT OR IGNORE INTO entities (entity_id, type, name) VALUES (?, ?, ?)",
+            "INSERT OR IGNORE INTO participants (participant_id, type, name) VALUES (?, ?, ?)",
             (tool_id, entity_type, tool_name),
+        )
+        connection.execute(
+            "INSERT OR IGNORE INTO tasks (task_id, workflow_id, name) VALUES (?, ?, ?)",
+            (task_id, "workflow", tool_name),
         )
         connection.execute(
             """
             INSERT INTO task_executions (
-                task_exec_id, workflow_exec_id, created_by_entity_id, assigned_to_entity_id,
+                task_exec_id, task_id, workflow_exec_id, assigned_to_participant_id,
                 status, output_json, started_at, ended_at
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 task_id,
+                task_id,
                 "workflow_exec",
-                "agent",
                 tool_id,
                 status,
                 json.dumps(output or {"result": status}),
@@ -229,7 +242,7 @@ def insert_tool_invocation(
         connection.execute(
             """
             INSERT INTO interactions (
-                interaction_id, workflow_exec_id, source_entity_id, target_entity_id,
+                interaction_id, workflow_exec_id, source_participant_id, target_participant_id,
                 type, related_task_exec_id, payload_json, timestamp
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -1,346 +1,311 @@
+"""Export Anchor's canonical SQLite provenance to W3C PROV.
+
+The interactive explorer and Sailor read the participant-oriented SQLite
+schema directly. This module is the optional, read-only interchange path for
+users who also want a ``prov`` document or a Graphviz rendering.
+"""
+
+from __future__ import annotations
+
 import json
 import os
+import sqlite3
 from pathlib import Path
+from typing import Any
 
 from prov.dot import prov_to_dot
-from prov.model import PROV, Namespace, ProvAgent, ProvDocument
-
-from anchor.model.interaction_oriented import Capability, Entity, WorkflowExecution, Intention, TaskExecution, Interaction
+from prov.model import Namespace, PROV, ProvAgent, ProvDocument
 
 
-# namespaces
-SCHEMA = Namespace("schema", "http://schema.org/")
-ENTITY = Namespace('entity', 'http://entity.example.org/')
-INTENTION = Namespace('intention', 'http://intention.example.org/')
-INTERACTION = Namespace('interaction', 'http://interaction.example.org/')
-CAPABILITY = Namespace('capability', 'http://capability.example.org/')
-WF_EXECUTION = Namespace('wf_execution', 'http://wf_execution.example.org/')
-TASK_EXECUTION = Namespace('task_execution', 'http://task_execution.example.org/')
+ANCHOR = Namespace("anchor", "http://anchor.example.org/")
+PARTICIPANT = Namespace("participant", "http://anchor.example.org/participant/")
+CAPABILITY = Namespace("capability", "http://anchor.example.org/capability/")
+WORKFLOW = Namespace("workflow", "http://anchor.example.org/workflow/")
+TASK = Namespace("task", "http://anchor.example.org/task/")
+INTERACTION = Namespace("interaction", "http://anchor.example.org/interaction/")
+INTENTION = Namespace("intention", "http://anchor.example.org/intention/")
+RELATION = Namespace("relation", "http://anchor.example.org/relation/")
 
 
-def _stringify(value):
+def _json_value(value: str | None) -> Any:
     if value is None:
         return None
-    if isinstance(value, (dict, list)):
-        return json.dumps(value, ensure_ascii=False, sort_keys=True)
-    return str(value)
+    try:
+        return json.loads(value)
+    except (TypeError, json.JSONDecodeError):
+        return value
 
 
-def build_prov_document(workflow_example):
+def _attrs(namespace: Namespace, values: dict[str, Any]) -> dict[Any, Any]:
+    result: dict[Any, Any] = {}
+    for key, value in values.items():
+        if value is None:
+            continue
+        if isinstance(value, (dict, list)):
+            value = json.dumps(value, ensure_ascii=False, sort_keys=True)
+        result[namespace[key]] = value
+    return result
+
+
+def build_prov_document(workflow_data: dict[str, list[dict[str, Any]]]) -> ProvDocument:
+    """Build a PROV document from canonical, row-shaped provenance data."""
+
     doc = ProvDocument()
-    doc.add_namespace(PROV)
-    doc.add_namespace(ENTITY)
-    doc.add_namespace(INTENTION)
-    doc.add_namespace(INTERACTION)
-    doc.add_namespace(CAPABILITY)
-    doc.add_namespace(WF_EXECUTION)
-    doc.add_namespace(TASK_EXECUTION)
+    for namespace in (
+        ANCHOR,
+        PARTICIPANT,
+        CAPABILITY,
+        WORKFLOW,
+        TASK,
+        INTERACTION,
+        INTENTION,
+        RELATION,
+    ):
+        doc.add_namespace(namespace)
 
-    entity_map = {}
-    task_map = {}
-    interaction_map = {}
-
-    # =========================
-    # ENTITIES -> prov:Agent / prov:Entity
-    # =========================
-
-    for e in workflow_example["entities"]:
-
-        e = Entity.model_validate(e)
-        e: Entity
-
-        attrs = {
-            "prov:label": e.name,
-            ENTITY["entity_id"]: str(e.entity_id),
-            ENTITY["type"]: str(e.type),
-            ENTITY["name"]: str(e.name),
-        }
-
-        if e.description:
-            attrs[ENTITY["description"]] = e.description
-    
-        if e.type in ["agent", "user", "system"]:
-            if e.type == "agent":
-                if e.model_config_data:
-                    attrs[ENTITY["model_config"]] = e.model_config_data.model_dump_json()
-            
-            aux = str(e.name) + str(e.entity_id)[:6]
-            id_ = ENTITY[aux]
-            prov_obj = doc.agent(id_, attrs)
-
-            if e.supervisor_id:
-                supervisor = entity_map.get(e.supervisor_id)
-                if supervisor is not None:
-                    doc.actedOnBehalfOf(prov_obj, supervisor)
+    participant_map: dict[str, Any] = {}
+    for row in workflow_data.get("participants", []):
+        participant_id = row["participant_id"]
+        participant_type = row.get("type") or "participant"
+        attrs = _attrs(
+            PARTICIPANT,
+            {
+                "participant_id": participant_id,
+                "type": participant_type,
+                "name": row.get("name"),
+                "description": row.get("description"),
+                "model_config": _json_value(row.get("model_config_json")),
+                "tool_schema": _json_value(row.get("tool_schema_json")),
+            },
+        )
+        identifier = PARTICIPANT[participant_id]
+        if participant_type in {"agent", "user", "system"}:
+            participant_map[participant_id] = doc.agent(identifier, {"prov:label": row.get("name"), **attrs})
         else:
-            if e.tool_schema:
-                attrs[ENTITY["tool_schema"]] = e.tool_schema.model_dump_json()
-            aux = str(e.name) + str(e.entity_id)[:6]
-            id_ = ENTITY[aux]
-            prov_obj = doc.entity(id_, attrs)
+            participant_map[participant_id] = doc.entity(identifier, {"prov:label": row.get("name"), **attrs})
 
-        entity_map[e.entity_id] = prov_obj
+    for row in workflow_data.get("participants", []):
+        supervisor = participant_map.get(row.get("supervisor_id"))
+        child = participant_map.get(row["participant_id"])
+        if supervisor is not None and isinstance(supervisor, ProvAgent) and isinstance(child, ProvAgent):
+            doc.actedOnBehalfOf(child, supervisor)
 
-    # =========================
-    # CAPABILITY -> prov:actedOnBehalfOf or prov:wasAttributedTo
-    # =========================
+    for row in workflow_data.get("capabilities", []):
+        owner = participant_map.get(row.get("owner_participant_id"))
+        target = participant_map.get(row.get("target_participant_id"))
+        if owner is None or target is None:
+            continue
+        capability_attrs = _attrs(
+            CAPABILITY,
+            {
+                "capability_id": row.get("capability_id"),
+                "type": row.get("type"),
+                "constraints": _json_value(row.get("constraints_json")),
+                "evidence": _json_value(row.get("evidence_json")),
+            },
+        )
+        if row.get("type") == "agent_access" and isinstance(owner, ProvAgent) and isinstance(target, ProvAgent):
+            doc.actedOnBehalfOf(target, owner, other_attributes=capability_attrs)
+        else:
+            doc.wasAttributedTo(target, owner, other_attributes=capability_attrs)
 
-    for capability in workflow_example["capabilities"]:
-        
-        capability = Capability.model_validate(capability)
-        capability: Capability
-        
-        attrs = {
-            CAPABILITY["type"]: str(capability.type),
-            CAPABILITY["capability_id"]: str(capability.capability_id),
-        }
-        if capability.granted_at:
-            attrs[CAPABILITY["granted_at"]] = capability.granted_at
-        if capability.granted_by:
-            attrs[CAPABILITY["granted_by_id"]] = str(capability.granted_by)
-        if capability.valid_from:
-            attrs[CAPABILITY["valid_from"]] = capability.valid_from
-        if capability.valid_until:
-            attrs[CAPABILITY["valid_until"]] = capability.valid_until
-        if capability.constraints:
-            attrs[CAPABILITY["constraints"]] = _stringify(capability.constraints)
+    workflow_map: dict[str, Any] = {}
+    for row in workflow_data.get("workflow_executions", []):
+        workflow_id = row["workflow_exec_id"]
+        attrs = _attrs(
+            WORKFLOW,
+            {
+                "workflow_exec_id": workflow_id,
+                "workflow_id": row.get("workflow_id"),
+                "status": row.get("status"),
+                "goal": row.get("goal"),
+                "final_output": _json_value(row.get("final_output_json")),
+                "runtime_environment": _json_value(row.get("runtime_environment_json")),
+                "telemetry": _json_value(row.get("telemetry_json")),
+            },
+        )
+        workflow_map[workflow_id] = doc.activity(
+            WORKFLOW[workflow_id],
+            row.get("started_at"),
+            row.get("ended_at"),
+            {"prov:label": f"Run {workflow_id[:8]}", **attrs},
+        )
 
-        entity = entity_map.get(capability.owner_entity_id)
-        entity_b = entity_map.get(capability.target_entity_id)
-        if entity and entity_b:
-            if isinstance(entity, ProvAgent):
-                doc.actedOnBehalfOf(entity_b, entity, other_attributes=attrs) # ATTENTION: capacity or supervision/hierarchy
-            else: 
-                doc.wasAttributedTo(entity_b, entity, other_attributes=attrs)
-
-    # =========================
-    # WORKFLOW EXECUTION
-    # =========================
-
-    for w in workflow_example["workflow_execution"]:
-
-        w = WorkflowExecution.model_validate(w)
-
-        wid = WF_EXECUTION[str(w.workflow_exec_id)]
-
-        attrs = {
-            "prov:label": f"workflow_execution:{w.workflow_exec_id}",
-            "prov:startTime": w.started_at,
-            WF_EXECUTION["status"]: str(w.status),
-        }
-
-        if w.ended_at:
-            attrs["prov:endTime"] = w.ended_at
-        if w.goal:
-            attrs[WF_EXECUTION["goal"]] = w.goal
-        final_output = _stringify(w.final_output)
-        if final_output:
-            attrs[WF_EXECUTION["final_output"]] = final_output
-
-        workflow_activity = doc.entity(identifier=wid, other_attributes=attrs)
-
-    # =========================
-    # INTENTIONS -> prov:Entity
-    # =========================
-
-    intention_map = {}
-    for i in workflow_example["intentions"]:
-        i = Intention.model_validate(i)
-
-        attrs = {
-            "prov:label": i.goal or str(i.intention_id),
-            INTENTION["confidence"]: i.confidence
-        }
-        if i.reasoning:
-            attrs[INTENTION["reasoning"]] = i.reasoning
-        evidence = _stringify(i.evidence)
-        if evidence:
-            attrs[INTENTION["evidence"]] = evidence
-
-        ent = doc.entity(INTENTION[str(i.intention_id)], attrs)
-
-        creator = entity_map.get(i.created_by_entity_id)
-
+    intention_map: dict[str, Any] = {}
+    for row in workflow_data.get("intentions", []):
+        intention_id = row["intention_id"]
+        intention_map[intention_id] = doc.entity(
+            INTENTION[intention_id],
+            {
+                "prov:label": row.get("goal") or intention_id,
+                **_attrs(
+                    INTENTION,
+                    {
+                        "intention_id": intention_id,
+                        "goal": row.get("goal"),
+                        "reasoning": row.get("reasoning"),
+                        "confidence": row.get("confidence"),
+                        "evidence": _json_value(row.get("evidence_json")),
+                    },
+                ),
+            },
+        )
+        creator = participant_map.get(row.get("created_by_participant_id"))
         if creator is not None:
-            doc.wasAttributedTo(ent, creator)
+            doc.wasAttributedTo(intention_map[intention_id], creator)
 
-        intention_map[i.intention_id] = ent
+    task_map: dict[str, Any] = {}
+    for row in workflow_data.get("task_executions", []):
+        task_id = row["task_exec_id"]
+        task_attrs = _attrs(
+            TASK,
+            {
+                "task_exec_id": task_id,
+                "task_id": row.get("task_id"),
+                "status": row.get("status"),
+                "input": _json_value(row.get("input_json")),
+                "output": _json_value(row.get("output_json")),
+                "telemetry": _json_value(row.get("telemetry_json")),
+                "runtime_environment": _json_value(row.get("runtime_environment_json")),
+            },
+        )
+        task_map[task_id] = doc.activity(
+            TASK[task_id],
+            row.get("started_at"),
+            row.get("ended_at"),
+            {"prov:label": f"Task {task_id[:8]}", **task_attrs},
+        )
+        assigned = participant_map.get(row.get("assigned_to_participant_id"))
+        if assigned is not None:
+            doc.wasAssociatedWith(task_map[task_id], assigned)
+        parent = task_map.get(row.get("parent_task_exec_id"))
+        if parent is not None:
+            doc.wasInformedBy(task_map[task_id], parent)
 
-    # =========================
-    # TASKS -> prov:Activity
-    # =========================
-
-    for t in workflow_example["tasks"]:
-        t = TaskExecution.model_validate(t)
-
-        tid = TASK_EXECUTION[str(t.task_exec_id)]
-        aux = next(iter(entity_map[t.created_by_entity_id].get_attribute('prov:label'))) + str(t.task_exec_id)[:5]
-        tid = TASK_EXECUTION[aux]
-
-        attrs = {
-            TASK_EXECUTION["status"]: t.status,
-            "prov:label": f"task_execution:{t.task_exec_id}",
-        }
-        task_input = _stringify(t.input)
-        task_output = _stringify(t.output)
-        if task_input:
-            attrs[ENTITY["input"]] = task_input
-        if task_output:
-            attrs[ENTITY["output"]] = task_output
-        if t.started_at:
-            attrs["prov:startTime"] = t.started_at
-        if t.ended_at:
-            attrs["prov:endTime"] = t.ended_at
-
-        act = doc.activity(tid, t.started_at, t.ended_at, attrs)
-
-        task_map[t.task_exec_id] = act
-
-        # Agent association.
-        if t.created_by_entity_id:
-            agent = entity_map.get(t.created_by_entity_id)
-            if agent is not None:
-                doc.wasAssociatedWith(act, agent, other_attributes={INTERACTION["role"]: "created_by_entity_id"})
-
-        if t.assigned_to_entity_id:
-            agent = entity_map.get(t.assigned_to_entity_id, None)
-            if isinstance(agent, ProvAgent):
-                doc.wasAssociatedWith(act, agent, other_attributes={INTERACTION["role"]: "assigned_to_entity_id"})
-            else:
-                if agent:
-                    doc.used(act, agent, other_attributes={INTERACTION["role"]: "assigned_to_entity_id"})
-
-        # Inputs.
-        # if t.input:
-        #     input_entity = doc.entity(
-        #         ENTITY[f"input_{str(t.task_exec_id)}"],
-        #         {ENTITY["data"]: str(t.input)}
-        #     )
-        #     doc.used(act, input_entity)
-
-        # Task hierarchy.
-        if t.parent_task_exec_id:
-            parent = task_map.get(t.parent_task_exec_id)
-            if parent:
-                doc.wasInformedBy(act, parent, other_attributes={INTERACTION["role"]: "parent_task_exec_id"})
-
-    # =========================
-    # INTERACTIONS -> prov:Activity
-    # =========================
-
-    for inter in workflow_example["interactions"]:
-
-        inter = Interaction.model_validate(inter)
-
-        iid = INTERACTION[str(inter.interaction_id)]
-        aux=str(inter.type) + str(inter.interaction_id)[:5]
-        iid = INTERACTION[aux]
-        
-
-        attrs = {
-            "prov:label": f"{inter.type}:{inter.interaction_id}",
-            INTERACTION["type"]: inter.type
-        }
-        payload = _stringify(inter.payload)
-        if payload:
-            attrs[INTERACTION["payload"]] = payload
-
-        act = doc.activity(iid, inter.timestamp, None, attrs)
-
-        interaction_map[inter.interaction_id] = act
-
-        source = entity_map.get(inter.source_entity_id)
-
+    interaction_map: dict[str, Any] = {}
+    for row in workflow_data.get("interactions", []):
+        interaction_id = row["interaction_id"]
+        interaction = doc.activity(
+            INTERACTION[interaction_id],
+            row.get("timestamp"),
+            None,
+            {
+                "prov:label": f"{row.get('type', 'interaction')}:{interaction_id[:8]}",
+                **_attrs(
+                    INTERACTION,
+                    {
+                        "interaction_id": interaction_id,
+                        "workflow_exec_id": row.get("workflow_exec_id"),
+                        "type": row.get("type"),
+                        "payload": _json_value(row.get("payload_json")),
+                    },
+                ),
+            },
+        )
+        interaction_map[interaction_id] = interaction
+        source = participant_map.get(row.get("source_participant_id"))
+        target = participant_map.get(row.get("target_participant_id"))
         if source is not None:
-            doc.wasAssociatedWith(act, source, other_attributes={INTERACTION["role"]: "created_by_entity_id"})
-
-        # Target entity.
-        if inter.target_entity_id:
-
-            target = entity_map.get(inter.target_entity_id)
-
-            if target is None:
-                pass
-            elif inter.type == "tool_invocation":
-                doc.used(act, target)
+            doc.wasAssociatedWith(interaction, source)
+        if target is not None:
+            if row.get("type") == "tool_invocation":
+                doc.used(interaction, target)
             else:
-                doc.wasAssociatedWith(act, target, other_attributes={INTERACTION["role"]: "assigned_to_entity_id"})
-            # elif inter.type == "message":
-            #     msg = doc.entity(
-            #         INTERACTION[f"message_{inter.interaction_id}"],
-            #         {"ex:payload": str(inter.payload)}
-            #     )
+                doc.wasAssociatedWith(interaction, target)
+        related_task = task_map.get(row.get("related_task_exec_id"))
+        if related_task is not None:
+            doc.wasInformedBy(interaction, related_task)
+        intention = intention_map.get(row.get("based_on_intention_id"))
+        if intention is not None:
+            doc.used(interaction, intention)
+        cause = interaction_map.get(row.get("caused_by_interaction_id"))
+        if cause is not None:
+            doc.wasInformedBy(interaction, cause)
+        workflow = workflow_map.get(row.get("workflow_exec_id"))
+        if workflow is not None and row.get("caused_by_interaction_id") is None:
+            doc.wasGeneratedBy(workflow, interaction)
 
-            #     doc.wasGeneratedBy(msg, act)
+    for row in workflow_data.get("task_executions", []):
+        created_by = interaction_map.get(row.get("created_by_interaction_id"))
+        task = task_map.get(row["task_exec_id"])
+        if created_by is not None and task is not None:
+            doc.wasInformedBy(task, created_by)
 
-            #     doc.wasAttributedTo(msg, source)
+    for row in workflow_data.get("intentions", []):
+        created_by = interaction_map.get(row.get("created_by_interaction_id"))
+        intention = intention_map.get(row["intention_id"])
+        if created_by is not None and intention is not None:
+            doc.wasGeneratedBy(intention, created_by)
 
-        # Link with the related task.
-        if inter.related_task_exec_id:
-            task = task_map.get(inter.related_task_exec_id)
-            if task:
-                doc.wasInformedBy(act, task, other_attributes={INTERACTION["type"]: "related_task_exec_id"})
-
-        # Associated intention.
-        if inter.based_on_intention_id:
-            intention = intention_map.get(inter.based_on_intention_id)
-            if intention:
-                # doc.wasInfluencedBy(act, intention)
-                doc.used(act, intention)
-
-        # Link root interactions to the workflow execution.
-        if inter.caused_by_interaction_id is None:
-            doc.wasGeneratedBy(workflow_activity, act)
-
-    for inter in workflow_example["interactions"]:
-        inter = Interaction.model_validate(inter)
-
-        # Link child interactions to parent interactions.
-        parent_interaction = interaction_map.get(inter.caused_by_interaction_id, None)
-        interaction = interaction_map.get(inter.interaction_id, None)
-        if parent_interaction is not None and interaction is not None:
-            doc.wasInformedBy(interaction, parent_interaction, other_attributes={INTERACTION["type"]: "caused_by_interaction_id"})
-
-    # Link tasks to the interactions that created them.
-    for t in workflow_example["tasks"]:
-        t = TaskExecution.model_validate(t)
-
-        if t.created_by_interaction_id:
-            interaction = interaction_map.get(t.created_by_interaction_id)
-            task = task_map.get(t.task_exec_id)
-            if interaction is not None and task is not None:
-                doc.wasInformedBy(task, interaction, other_attributes={INTERACTION["role"]: "created_by_interaction_id"})
+    for row in workflow_data.get("relations", []):
+        relation_id = row["relation_id"]
+        relation = doc.entity(
+            RELATION[relation_id],
+            {"prov:label": row.get("name") or relation_id, **_attrs(RELATION, row)},
+        )
+        for task_row in workflow_data.get("task_executions", []):
+            if task_row.get("input_relation_id") == relation_id:
+                task = task_map.get(task_row["task_exec_id"])
+                if task is not None:
+                    doc.used(task, relation)
+            if task_row.get("output_relation_id") == relation_id:
+                task = task_map.get(task_row["task_exec_id"])
+                if task is not None:
+                    doc.wasGeneratedBy(relation, task)
 
     return doc
 
-def anchor2prov(path=None):
-    anchor_output_path = Path(os.getenv("ANCHOR_OUTPUT_PATH", ".anchor"))
-    path = Path(path) if path else anchor_output_path / "workflow_db.json"
-    
-    with open(path, 'r') as file:
-        content = json.load(file)
 
-    workflow = {
-        "entities": list(content.get('entity_table', {}).values()),
-        "capabilities": list(content.get('capabilities', {}).values()),
-        "tasks": list(content.get('task_executions', {}).values()),
-        "intentions": list(content.get('intention_table', {}).values()),
-        "interactions": list(content.get('interaction_table', {}).values()),
-        "workflow_execution": list(content.get('workflow_executions', {}).values())
-    }
-    
-    return build_prov_document(workflow)
+def _load_snapshot(path: Path, workflow_exec_id: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    if path.suffix.lower() != ".sqlite":
+        raise ValueError("Anchor's canonical PROV exporter expects a .sqlite database; JSON/TinyDB is no longer supported.")
+    if not path.exists():
+        raise FileNotFoundError(f"SQLite provenance database not found: {path}")
+    with sqlite3.connect(path) as connection:
+        connection.row_factory = sqlite3.Row
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        required = {"participants", "interactions", "task_executions", "workflow_executions"}
+        if not required.issubset(tables):
+            raise RuntimeError("The selected file is not an Anchor canonical provenance database.")
+        where = "WHERE workflow_exec_id = ?" if workflow_exec_id else ""
+        params = (workflow_exec_id,) if workflow_exec_id else ()
+        result: dict[str, list[dict[str, Any]]] = {}
+        for table in ("participants", "capabilities", "intentions", "relations"):
+            result[table] = [dict(row) for row in connection.execute(f"SELECT * FROM {table}").fetchall()]
+        result["workflow_executions"] = [dict(row) for row in connection.execute(f"SELECT * FROM workflow_executions {where}", params).fetchall()]
+        if not result["workflow_executions"]:
+            if workflow_exec_id:
+                raise KeyError(f"Workflow execution not found: {workflow_exec_id}")
+            raise KeyError("Database contains no workflow executions")
+        selected_ids = tuple(row["workflow_exec_id"] for row in result["workflow_executions"])
+        placeholders = ",".join("?" for _ in selected_ids)
+        result["task_executions"] = [dict(row) for row in connection.execute(f"SELECT * FROM task_executions WHERE workflow_exec_id IN ({placeholders})", selected_ids).fetchall()]
+        result["interactions"] = [dict(row) for row in connection.execute(f"SELECT * FROM interactions WHERE workflow_exec_id IN ({placeholders}) ORDER BY timestamp, interaction_id", selected_ids).fetchall()]
+    return result
 
 
-if __name__ == '__main__':
-    doc = anchor2prov()
-    output_dir = Path(os.getenv("ANCHOR_OUTPUT_PATH", ".anchor"))
+def anchor2prov(path: str | Path | None = None, workflow_exec_id: str | None = None) -> ProvDocument:
+    """Read a canonical SQLite database and return its PROV document."""
+
+    if path is None:
+        configured = os.getenv("ANCHOR_DB_PATH")
+        path = Path(configured) if configured else Path(os.getenv("ANCHOR_OUTPUT_PATH", ".anchor")) / "workflow_db.sqlite"
+    return build_prov_document(_load_snapshot(Path(path).expanduser(), workflow_exec_id))
+
+
+def _main() -> None:
+    configured = os.getenv("ANCHOR_DB_PATH")
+    database_path = Path(configured) if configured else Path(os.getenv("ANCHOR_OUTPUT_PATH", ".anchor")) / "workflow_db.sqlite"
+    document = anchor2prov(database_path)
+    output_dir = database_path.parent
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    doc.serialize(output_dir / "prov.json")
-
-    dot = prov_to_dot(doc, direction="LR", show_element_attributes=False, show_relation_attributes=False)
+    document.serialize(output_dir / "prov.json")
+    dot = prov_to_dot(document, direction="LR", show_element_attributes=False, show_relation_attributes=False)
     dot.set_ratio("compress")
     dot.set_ranksep("0.1")
     dot.set_nodesep("0.1")
     dot.write_png(output_dir / "workflow_prov.png")
+
+
+if __name__ == "__main__":
+    _main()

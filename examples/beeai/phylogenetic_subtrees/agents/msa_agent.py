@@ -11,7 +11,7 @@ def create_msa_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
         llm = LLM
     
-    mcp_tools.append(ThinkTool())
+    mcp_tools.append(ThinkTool(extra_instructions="Call once before selecting the alignment tool."))
 
     return LiteAgent(
         llm=llm,

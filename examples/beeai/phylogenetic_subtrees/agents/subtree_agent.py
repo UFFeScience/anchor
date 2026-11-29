@@ -11,7 +11,7 @@ def create_subtree_agent(mcp_tools: List[MCPTool], llm=None) -> BaseAgent:
     if not llm:
         llm = LLM
 
-    mcp_tools.append(ThinkTool())
+    mcp_tools.append(ThinkTool(extra_instructions="Call once before selecting the subtree analysis tool."))
 
     return LiteAgent(
         llm=llm,

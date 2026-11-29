@@ -8,7 +8,7 @@ from typing import Any, List, Optional
 
 from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor
 
-from anchor.telemetry.legacy_collector import SpanBuffer
+from anchor.telemetry.span_buffer import SpanBuffer
 from anchor.telemetry.persistence.provenance_sqlite import TracePersistence
 from anchor.telemetry.translator import SpanTranslator, TraceSemanticBundle
 

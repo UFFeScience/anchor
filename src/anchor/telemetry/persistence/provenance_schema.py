@@ -1,15 +1,11 @@
-"""SQLite schema for the participant-oriented provenance model.
-
-The legacy schema remains in ``tinydb_to_sql`` until the collector is moved to
-the new model.  This module provides the fresh schema used by that next phase.
-"""
+"""SQLite schema for Anchor's participant-oriented provenance model."""
 
 from __future__ import annotations
 
 import sqlite3
 
 
-SCHEMA_VERSION = "3"
+SCHEMA_VERSION = "4"
 
 
 def create_schema(connection: sqlite3.Connection, drop_existing: bool = False) -> None:
@@ -19,6 +15,22 @@ def create_schema(connection: sqlite3.Connection, drop_existing: bool = False) -
     ``drop_existing=True`` is useful for fresh test databases and local
     experiments where the old database is being discarded.
     """
+
+    if not drop_existing:
+        existing_tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+        }
+        if "workflow_executions" in existing_tables:
+            columns = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(workflow_executions)")
+            }
+            if "workflow_id" not in columns:
+                raise RuntimeError(
+                    "The SQLite file uses Anchor's legacy provenance schema. "
+                    "Remove it or set ANCHOR_DB_PATH to a new SQLite file; automatic migration is not supported."
+                )
 
     drop_statements = """
         DROP TABLE IF EXISTS attribute_relations;
@@ -97,12 +109,14 @@ def create_schema(connection: sqlite3.Connection, drop_existing: bool = False) -
         CREATE TABLE IF NOT EXISTS intentions (
             intention_id TEXT PRIMARY KEY,
             created_by_participant_id TEXT NOT NULL,
+            created_by_interaction_id TEXT,
             goal TEXT,
             reasoning TEXT,
             confidence TEXT NOT NULL,
             evidence_json TEXT,
             timestamp TEXT NOT NULL,
-            FOREIGN KEY (created_by_participant_id) REFERENCES participants(participant_id)
+            FOREIGN KEY (created_by_participant_id) REFERENCES participants(participant_id),
+            FOREIGN KEY (created_by_interaction_id) REFERENCES interactions(interaction_id)
         );
 
         CREATE TABLE IF NOT EXISTS relations (
@@ -228,6 +242,14 @@ def create_schema(connection: sqlite3.Connection, drop_existing: bool = False) -
     }
     if "telemetry_json" not in workflow_columns:
         connection.execute("ALTER TABLE workflow_executions ADD COLUMN telemetry_json TEXT")
+    intention_columns = {
+        row[1]
+        for row in connection.execute("PRAGMA table_info(intentions)")
+    }
+    if "created_by_interaction_id" not in intention_columns:
+        connection.execute(
+            "ALTER TABLE intentions ADD COLUMN created_by_interaction_id TEXT"
+        )
     connection.execute(
         "UPDATE schema_meta SET value = ? WHERE key = 'schema_version'",
         (SCHEMA_VERSION,),

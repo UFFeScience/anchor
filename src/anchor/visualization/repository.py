@@ -170,6 +170,38 @@ class ProvenanceRepository:
             attributes = self._fetch_by_ids(connection, "attributes", "attribute_id", attribute_ids)
             values = self._fetch_by_ids(connection, "attribute_values", "attribute_value_id", value_ids)
 
+        # Participants are shared across executions. Keep this graph scoped to
+        # the selected workflow while retaining declared tools/subagents for
+        # the hierarchy view, even when they were not invoked in this run.
+        active_participant_ids = {
+            participant_id
+            for row in interaction_rows
+            for participant_id in (row["source_participant_id"], row["target_participant_id"])
+            if participant_id
+        }
+        active_participant_ids.update(
+            row["assigned_to_participant_id"]
+            for row in task_rows
+            if row["assigned_to_participant_id"]
+        )
+        changed = True
+        while changed:
+            changed = False
+            for row in capability_rows:
+                if row["owner_participant_id"] in active_participant_ids and row["target_participant_id"] not in active_participant_ids:
+                    active_participant_ids.add(row["target_participant_id"])
+                    changed = True
+            for row in participant_rows:
+                if row["participant_id"] in active_participant_ids and row["supervisor_id"] and row["supervisor_id"] not in active_participant_ids:
+                    active_participant_ids.add(row["supervisor_id"])
+                    changed = True
+        participant_rows = [row for row in participant_rows if row["participant_id"] in active_participant_ids]
+        capability_rows = [
+            row for row in capability_rows
+            if row["owner_participant_id"] in active_participant_ids
+            and row["target_participant_id"] in active_participant_ids
+        ]
+
         workflow_data = _row(workflow)
         for key in ("final_output_json", "aggregated_model_metrics_json", "telemetry_json", "runtime_environment_json"):
             workflow_data[key.removesuffix("_json")] = _json_value(workflow_data.pop(key, None))
@@ -234,12 +266,32 @@ class ProvenanceRepository:
                     add_edge(_edge(f"task_{direction}_relation", f"task:{data['task_exec_id']}", f"relation:{relation_id}", direction))
 
         interaction_ids = {row["interaction_id"] for row in interaction_rows}
-        intention_ids = {row["based_on_intention_id"] for row in interaction_rows if row["based_on_intention_id"]}
+        intention_ids = {
+            intention_id
+            for row in interaction_rows
+            for intention_id in (row["based_on_intention_id"],)
+            if intention_id
+        }
+        intention_ids.update(
+            row["intention_id"]
+            for row in intention_rows
+            if row["created_by_interaction_id"]
+            and row["created_by_interaction_id"] in interaction_ids
+        )
         for row in intention_rows:
             if row["intention_id"] not in intention_ids:
                 continue
             data = _row(row)
             data["evidence"] = _json_value(data.pop("evidence_json"))
+            data["created_by_participant_name"] = participant_names.get(data.get("created_by_participant_id"))
+            data["created_by_interaction_label"] = next(
+                (
+                    interaction_row["type"]
+                    for interaction_row in interaction_rows
+                    if interaction_row["interaction_id"] == data.get("created_by_interaction_id")
+                ),
+                None,
+            )
             nodes.append(_node("intention", data["intention_id"], _short_label(data.get("goal") or "Intention", 52), **data))
         for index, row in enumerate(interaction_rows, 1):
             data = _row(row)
@@ -282,6 +334,19 @@ class ProvenanceRepository:
                 add_edge(_edge("caused_by", f"interaction:{data['caused_by_interaction_id']}", f"interaction:{data['interaction_id']}"))
             if data.get("based_on_intention_id") in intention_ids:
                 add_edge(_edge("based_on", f"intention:{data['based_on_intention_id']}", f"interaction:{data['interaction_id']}"))
+
+        for row in intention_rows:
+            if row["intention_id"] not in intention_ids:
+                continue
+            if row["created_by_interaction_id"] in interaction_ids:
+                add_edge(
+                    _edge(
+                        "generates",
+                        f"interaction:{row['created_by_interaction_id']}",
+                        f"intention:{row['intention_id']}",
+                        "generates",
+                    )
+                )
 
         for row in relations.values():
             data = _row(row)

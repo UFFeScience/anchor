@@ -65,6 +65,8 @@ button:hover { border-color: var(--accent); }
 .search-label { display: block; margin-bottom: 6px; }
 input { margin-bottom: 22px; width: 100%; }
 .legend { border-top: 1px solid var(--border); padding-top: 16px; }
+.legend-title { color: var(--text); font-size: 10px; font-weight: 700; letter-spacing: .1em; margin: 16px 0 8px; text-transform: uppercase; }
+.legend-title:first-child { margin-top: 0; }
 .legend-item { align-items: center; color: var(--muted); display: flex; gap: 8px; margin: 10px 0; }
 .shape-swatch { background: var(--interaction); display: inline-block; height: 14px; width: 14px; }
 .workflow-shape { background: var(--accent); border-radius: 4px; }
@@ -75,6 +77,12 @@ input { margin-bottom: 22px; width: 100%; }
 .line-swatch { border-top: 2px solid #9aa4ae; display: inline-block; height: 0; width: 18px; }
 .capability-agent-line { border-top-color: #a37fa0; border-top-style: dashed; }
 .capability-tool-line { border-top-color: #5f9382; border-top-style: dotted; }
+.supervisor-line { border-top-color: #aab9c8; }
+.interaction-line { border-top-color: #d2a94f; }
+.causal-line { border-top-color: #d2a94f; border-top-style: dashed; }
+.intention-line { border-top-color: #d28aa9; }
+.intention-use-line { border-top-color: #b7789a; border-top-style: dashed; }
+.data-line { border-top-color: #7896b0; border-top-style: dashed; }
 .task-shape { background: var(--task); border-radius: 2px; }
 .interaction-shape { background: var(--interaction); transform: rotate(45deg) scale(.78); }
 .intention-shape { background: var(--intention); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 100%, 50% 72%, 21% 100%, 32% 57%, 2% 35%, 39% 35%); }

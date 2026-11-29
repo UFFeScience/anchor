@@ -10,6 +10,17 @@ from fastapi.staticfiles import StaticFiles
 from anchor.visualization.repository import ProvenanceRepository, default_database_path
 
 
+# Keep the CLI consistent with the BeeAI examples: an explicit shell
+# variable still wins, while a project-local .env supplies the default when
+# the UI is started directly with ``uv run``.
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - optional outside the UI extra
+    pass
+else:
+    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+
+
 STATIC_DIR = Path(__file__).with_name("static")
 
 

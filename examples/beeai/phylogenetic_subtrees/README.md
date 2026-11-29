@@ -10,7 +10,10 @@ It uses BeeAI agents and MCP tools to run a phylogenetic workflow:
 4. Build phylogenetic trees with Biopython.
 5. Identify frequent subtrees.
 
-Anchor instruments the BeeAI execution and persists provenance data to `.anchor/workflow_db.json`.
+Anchor instruments the BeeAI execution and persists provenance data to
+`.anchor/workflow_db.sqlite` (or the path selected by `ANCHOR_DB_PATH`).
+The case study uses the multi-tool MCP server and writes its generated
+alignment/tree artifacts under `examples/commons/complex_phylogenetic_subtree/data/output/`.
 
 ## Run
 

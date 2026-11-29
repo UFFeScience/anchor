@@ -8,7 +8,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from anchor.sailor.config import get_ignored_entity_types, get_ignored_tool_names
+from anchor.sailor.config import get_ignored_participant_types, get_ignored_tool_names
 from anchor.sailor.queries import (
     compare_tools,
     get_execution_recommendations,
@@ -76,7 +76,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
 
     resolved_sqlite_path = str(sqlite_path or os.getenv("ANCHOR_SAILOR_SQLITE_PATH") or "") or None
     ignored_tool_names = sorted(get_ignored_tool_names())
-    ignored_entity_types = sorted(get_ignored_entity_types())
+    ignored_entity_types = sorted(get_ignored_participant_types())
     sailor_policy = os.getenv("ANCHOR_SAILOR_POLICY", "reliability")
 
     def normalize_tool_names(tool_names: list[str] | None) -> list[str] | None:
@@ -271,7 +271,7 @@ def create_provenance_agent(llm: str | Any | None = None, sqlite_path: str | Pat
             "For each request, call exactly one deterministic provenance query tool, then return a concise "
             "recommendation in at most two sentences. Never query the provenance_agent or other internal tools. "
             f"Ignore internal framework tools/stages such as: {', '.join(ignored_tool_names)}. "
-            f"Ignore provenance rows whose target entity type is: {', '.join(ignored_entity_types)}. "
+            f"Ignore provenance rows whose target participant type is: {', '.join(ignored_entity_types)}. "
             "If the SQLite database does not exist or no relevant history exists, say that clearly and do not "
             "invent recommendations. BeeAI is only the adapter; the source of truth is Anchor provenance."
         ),

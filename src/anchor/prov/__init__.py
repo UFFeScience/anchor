@@ -1,3 +1,5 @@
+"""Optional W3C PROV export for the canonical Anchor SQLite schema."""
+
 __all__ = ["anchor2prov", "build_prov_document"]
 
 

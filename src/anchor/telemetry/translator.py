@@ -41,7 +41,7 @@ from anchor.model.provenance import (
     WorkflowModelMetrics,
     WorkflowStatus,
 )
-from anchor.telemetry.legacy_collector import (
+from anchor.telemetry.span_helpers import (
     _extract_declared_capability_specs,
     _extract_input,
     _extract_output,
@@ -683,6 +683,7 @@ class SpanTranslator:
         # per participant so model calls, delegations and tools preserve their
         # actual causal sequence even when they share an AGENT parent span.
         last_interaction_by_participant: Dict[UUID, UUID] = {}
+        pending_intention_by_participant: Dict[UUID, UUID] = {}
         if workflow_execution.root_interaction_id is not None:
             last_interaction_by_participant[(root_agent or system).participant_id] = workflow_execution.root_interaction_id
         relation_by_key: Dict[tuple[UUID, str], Relation] = {}
@@ -789,6 +790,7 @@ class SpanTranslator:
                 if owner is None or child_agent is None:
                     continue
                 handoff_input = _unwrap_tool_payload(_extract_input(span))
+                based_on_intention_id = pending_intention_by_participant.pop(owner.participant_id, None)
                 payload = InteractionPayload(
                     goal=_to_compact_text(handoff_input),
                     metadata={
@@ -804,6 +806,7 @@ class SpanTranslator:
                     target_participant_id=child_agent.participant_id,
                     type=InteractionType.delegation,
                     related_task_exec_id=parent_task_exec_id,
+                    based_on_intention_id=based_on_intention_id,
                     caused_by_interaction_id=caused_by,
                     payload=payload,
                     timestamp=_ns_to_datetime(span.start_time) or datetime.now(timezone.utc),
@@ -832,8 +835,6 @@ class SpanTranslator:
                 if tool not in bundle.participants:
                     bundle.participants.append(tool)
                 intention = self._intention_for_think(span, owner, workflow_exec_id)
-                if intention is not None:
-                    bundle.intentions.append(intention)
                 task = self._tool_task(workflow.workflow_id, tool_name, tool.description)
                 input_relation = relation_for_task(task, "input")
                 output_relation = relation_for_task(task, "output")
@@ -842,13 +843,19 @@ class SpanTranslator:
                 if not any(item.task_id == task.task_id for item in bundle.tasks):
                     bundle.tasks.append(task)
                 task_exec_id = _task_execution_id(span, workflow_exec_id)
+                is_think = intention is not None
+                based_on_intention_id = (
+                    None
+                    if is_think or owner is None
+                    else pending_intention_by_participant.pop(owner.participant_id, None)
+                )
                 interaction = Interaction(
                     workflow_exec_id=workflow_exec_id,
                     source_participant_id=(owner or system).participant_id,
                     target_participant_id=tool.participant_id,
                     type=InteractionType.tool_invocation,
                     related_task_exec_id=task_exec_id,
-                    based_on_intention_id=intention.intention_id if intention else None,
+                    based_on_intention_id=based_on_intention_id,
                     caused_by_interaction_id=caused_by,
                     payload=InteractionPayload(
                         input=tool_input,
@@ -860,6 +867,10 @@ class SpanTranslator:
                     timestamp=_ns_to_datetime(span.start_time) or datetime.now(timezone.utc),
                 )
                 bundle.interactions.append(interaction)
+                if intention is not None:
+                    intention.created_by_interaction_id = interaction.interaction_id
+                    bundle.intentions.append(intention)
+                    pending_intention_by_participant[(owner or system).participant_id] = intention.intention_id
 
                 execution = TaskExecution(
                     task_exec_id=task_exec_id,
@@ -897,11 +908,17 @@ class SpanTranslator:
                 continue
 
             if kind == "LLM":
+                based_on_intention_id = (
+                    pending_intention_by_participant.pop(owner.participant_id, None)
+                    if owner is not None
+                    else None
+                )
                 interaction = Interaction(
                     workflow_exec_id=workflow_exec_id,
                     source_participant_id=(owner or system).participant_id,
                     type=InteractionType.model_invocation,
                     related_task_exec_id=parent_task_exec_id,
+                    based_on_intention_id=based_on_intention_id,
                     caused_by_interaction_id=caused_by,
                     payload=InteractionPayload(model_call=_model_call_data(span)),
                     timestamp=_ns_to_datetime(span.start_time) or datetime.now(timezone.utc),

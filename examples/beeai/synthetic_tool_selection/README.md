@@ -16,7 +16,6 @@ Run it several times to generate provenance:
 export SYNTHETIC_SEED=42
 export SYNTHETIC_TIME_SCALE=1.0
 uv run python -m examples.beeai.synthetic_tool_selection.main
-uv run python -m anchor.telemetry.persistence.tinydb_to_sql
 ```
 
 Then inspect Sailor recommendations:

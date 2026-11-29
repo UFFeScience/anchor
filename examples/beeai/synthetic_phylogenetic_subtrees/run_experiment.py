@@ -38,7 +38,7 @@ def run_experiment(
 
     env = os.environ.copy()
     env["ANCHOR_OUTPUT_PATH"] = str(anchor_output_path)
-    env["ANCHOR_PERSISTENCE_BACKEND"] = "sqlite"
+    env["ANCHOR_DB_PATH"] = str(sqlite_path)
     env["ANCHOR_SAILOR_ENABLED"] = "true" if sailor_enabled else "false"
     env["ANCHOR_SAILOR_POLICY"] = "reliability" if sailor_policy == "none" else sailor_policy
 

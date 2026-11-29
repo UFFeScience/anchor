@@ -1,8 +1,7 @@
 """Pydantic models for the participant-oriented provenance model.
 
-This module is the new model surface.  The legacy models in
-``interaction_oriented`` remain available while the span translator is being
-rewritten against this contract.
+This module is the canonical model surface used by telemetry, persistence,
+Sailor, visualization, and the optional PROV export.
 """
 
 from __future__ import annotations
@@ -86,6 +85,7 @@ class IntentionConfidence(str, Enum):
 class Intention(ProvenanceModel):
     intention_id: UUID = Field(default_factory=uuid4)
     created_by_participant_id: UUID
+    created_by_interaction_id: Optional[UUID] = None
     goal: Optional[str] = None
     reasoning: Optional[str] = None
     confidence: IntentionConfidence = IntentionConfidence.unknown

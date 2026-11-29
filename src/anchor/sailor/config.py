@@ -24,7 +24,9 @@ DEFAULT_IGNORED_TOOL_NAMES = frozenset(
     }
 )
 
-DEFAULT_IGNORED_ENTITY_TYPES = frozenset({"agent"})
+DEFAULT_IGNORED_PARTICIPANT_TYPES = frozenset({"agent"})
+# Compatibility name for callers that still use the pre-participant API.
+DEFAULT_IGNORED_ENTITY_TYPES = DEFAULT_IGNORED_PARTICIPANT_TYPES
 DEFAULT_IGNORED_TOOL_SUFFIXES = frozenset({"_agent"})
 
 
@@ -43,10 +45,13 @@ def get_ignored_tool_names(extra_names: str | list[str] | tuple[str, ...] | set[
     return {name for name in ignored if name}
 
 
-def get_ignored_entity_types(extra_types: str | list[str] | tuple[str, ...] | set[str] | None = None) -> set[str]:
-    """Return entity types that Sailor should ignore when mining tool provenance."""
+def get_ignored_participant_types(extra_types: str | list[str] | tuple[str, ...] | set[str] | None = None) -> set[str]:
+    """Return participant types that Sailor should ignore when mining tool provenance."""
 
-    ignored = {_normalize_name(name) for name in DEFAULT_IGNORED_ENTITY_TYPES}
+    ignored = {_normalize_name(name) for name in DEFAULT_IGNORED_PARTICIPANT_TYPES}
+    ignored.update(_parse_env_names(os.getenv("ANCHOR_SAILOR_IGNORED_PARTICIPANT_TYPES")))
+    # Keep accepting the old variable while callers migrate to participant
+    # terminology; both names have the same meaning.
     ignored.update(_parse_env_names(os.getenv("ANCHOR_SAILOR_IGNORED_ENTITY_TYPES")))
 
     if extra_types:
@@ -56,6 +61,12 @@ def get_ignored_entity_types(extra_types: str | list[str] | tuple[str, ...] | se
             ignored.update(_normalize_name(name) for name in extra_types if name)
 
     return {name for name in ignored if name}
+
+
+def get_ignored_entity_types(extra_types: str | list[str] | tuple[str, ...] | set[str] | None = None) -> set[str]:
+    """Backward-compatible alias for the participant terminology."""
+
+    return get_ignored_participant_types(extra_types)
 
 
 def is_ignored_tool_name(tool_name: str, ignored_names: set[str] | None = None) -> bool:
