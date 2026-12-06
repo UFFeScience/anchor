@@ -11,6 +11,7 @@ and importing the base package must continue to work without the ``beeai``
 extra installed.
 """
 
+import json
 from typing import Any, TYPE_CHECKING
 
 from anchor.telemetry.runtime import RuntimeMeasurement, TASK_EXECUTION_ID_ATTRIBUTE
@@ -90,6 +91,13 @@ def _build_processor_class() -> type:
 
             tool = meta.creator.instance
             self._anchor_is_handoff = is_handoff_tool(tool)
+            # MCP tools execute in a separate server process.  The local
+            # measurement below is therefore call overhead; the MCP adapter
+            # replaces the task metrics with measurements returned by the
+            # server process after the tool function has completed.
+            from beeai_framework.tools.mcp import MCPTool
+
+            self._anchor_is_mcp = isinstance(tool, MCPTool)
             self._anchor_task_measurement = (
                 None if self._anchor_is_handoff else RuntimeMeasurement.start()
             )
@@ -114,14 +122,56 @@ def _build_processor_class() -> type:
 
         async def end(self, event: Any, meta: "EventMeta") -> None:
             if self._anchor_task_measurement is not None:
+                scope = "call" if self._anchor_is_mcp else "task"
                 self.span.set_attributes(
-                    self._anchor_task_measurement.finish().as_attributes("task")
+                    self._anchor_task_measurement.finish().as_attributes(scope)
                 )
             if self._anchor_workflow_measurement is not None:
                 self.span.set_attributes(
                     self._anchor_workflow_measurement.finish().as_attributes("workflow")
                 )
             await super().end(event, meta)
+            # AnchorMCPTool keeps the server-side envelope off the model
+            # context and exposes it only on the output object.  Attach it to
+            # the existing BeeAI TOOL span so translation creates one
+            # TaskExecution with the actual server metrics.
+            if self._anchor_is_mcp:
+                output = getattr(event, "output", None)
+                task_attributes = getattr(output, "anchor_task_attributes", None) or {}
+                if task_attributes:
+                    self.span.set_attributes(task_attributes)
+                runtime_environment = getattr(output, "anchor_task_runtime_environment", None) or {}
+                if runtime_environment:
+                    self.span.set_attribute(
+                        "anchor.task.runtime_environment_json",
+                        json.dumps(runtime_environment, sort_keys=True, default=str),
+                    )
+                task_exec_id = getattr(output, "anchor_task_exec_id", None)
+                if task_exec_id:
+                    self.span.set_attribute(TASK_EXECUTION_ID_ATTRIBUTE, str(task_exec_id))
+            # Handoff completion is validated inside the AQ-Health adapter. A
+            # structured incomplete result must remain visible as an error on
+            # the existing delegation/tool span, even though returning a
+            # normal tool output lets the orchestrator perform recovery.
+            if self._anchor_is_handoff:
+                failure = getattr(event.output, "anchor_failure", None)
+                if failure:
+                    from opentelemetry.trace import StatusCode
+
+                    reason = str(failure.get("error") or failure.get("status") or "handoff incomplete")
+                    try:
+                        # OTel spans accept an optional description, while
+                        # BeeAI's deferred SpanWrapper accepts only the code.
+                        self.span.set_status(StatusCode.ERROR, reason)
+                    except TypeError:
+                        self.span.set_status(StatusCode.ERROR)
+                        self.span.set_attribute("anchor.handoff.error", reason)
+                    self.span.set_attribute("anchor.handoff.status", str(failure.get("status", "failed")))
+                    self.span.set_attribute("anchor.handoff.retryable", bool(failure.get("retryable", False)))
+                    self.span.set_attribute("anchor.handoff.retry_count", int(failure.get("retry_count", 0)))
+                    missing = failure.get("missing_artifacts", [])
+                    if missing:
+                        self.span.set_attribute("anchor.handoff.missing_artifacts", ",".join(map(str, missing)))
 
     _AnchorToolProcessor.__name__ = "AnchorToolProcessor"
     _AnchorToolProcessor.__qualname__ = "AnchorToolProcessor"

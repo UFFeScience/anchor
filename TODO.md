@@ -11,3 +11,4 @@
 
 - [ ] Expand Sailor integration and behavioral tests, including provenance-backed recommendations across multiple workflow executions.
 - [ ] Add distributed runtime/resource propagation for tasks executed in separate workers or MCP servers.
+- [ ] Scope capability declarations to a workflow execution (or otherwise retain their execution provenance). The current hierarchy view reads global participant/capability records, so reusing a participant such as `orchestrator_agent` can display capabilities from another use case; this is a known visualization limitation and does not change the selected run's interaction flow.

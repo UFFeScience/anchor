@@ -14,7 +14,7 @@ if str(SRC_PATH) not in sys.path:
 
 from beeai_framework.middleware.trajectory import GlobalTrajectoryMiddleware
 from beeai_framework.tools import Tool
-from beeai_framework.tools.mcp import MCPTool
+from anchor.adapters.mcp import AnchorMCPTool
 from beeai_framework.tools.handoff import HandoffTool
 from beeai_framework.tools import StringToolOutput
 
@@ -31,9 +31,17 @@ from anchor.observability.beeai import setup_observability
 
 load_dotenv()
 
-
+_SERVER_ENV = os.environ.copy()
+_SERVER_ENV["PYTHONPATH"] = os.pathsep.join(
+    value
+    for value in (str(SRC_PATH), str(REPO_ROOT), _SERVER_ENV.get("PYTHONPATH"))
+    if value
+)
 SERVER_PARAMS = StdioServerParameters(
-    command=sys.executable, args=["-m", "examples.commons.complex_phylogenetic_subtree.mcp.server"]
+    command=sys.executable,
+    args=["-m", "examples.commons.complex_phylogenetic_subtree.mcp.server"],
+    cwd=str(REPO_ROOT),
+    env=_SERVER_ENV,
 )
 
 
@@ -67,7 +75,7 @@ def tool_specs(tools):
 
 async def main():
     client = stdio_client(SERVER_PARAMS)
-    mcp_tools = await MCPTool.from_client(client)
+    mcp_tools = await AnchorMCPTool.from_client(client)
 
     sailor_enabled = os.getenv("ANCHOR_SAILOR_ENABLED", "false").lower() in {"1", "true", "yes", "on"}
     provenance_handoff = None

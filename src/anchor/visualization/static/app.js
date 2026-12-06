@@ -2,6 +2,7 @@ let graph;
 let currentElements = [];
 let currentPayload;
 let currentView = "interaction";
+let provRelationFilter = "all";
 
 const colors = {
   workflow: "#c89d55",
@@ -114,30 +115,103 @@ function showDetails(data) {
     .map(([key, value]) => `<div class="detail-row"><div class="detail-key">${key}</div><div class="detail-value">${escapeHtml(formatValue(value))}</div></div>`)
     .join("");
   details.className = "details";
-  details.innerHTML = `<div class="detail-kind">${escapeHtml(data.kind)}</div><div class="detail-title">${escapeHtml(title)}</div><div class="detail-list">${rows}</div>`;
+  const detailKind = currentView === "prov" ? (data.prov_type || data.kind) : data.kind;
+  details.innerHTML = `<div class="detail-kind">${escapeHtml(detailKind)}</div><div class="detail-title">${escapeHtml(title)}</div><div class="detail-list">${rows}</div>`;
 }
 
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (char) => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"}[char]));
 }
 
+// Keep this projection aligned with anchor.prov.mapper.  In particular, a
+// tool participant remains a PROV Entity in the existing Anchor mapping; the
+// PROV view only changes the visual vocabulary, not the provenance semantics.
+function provKind(data) {
+  if (data.kind === "participant") return data.type === "tool" ? "entity" : "agent";
+  if (["workflow", "task", "interaction"].includes(data.kind)) return "activity";
+  return "entity";
+}
+
+// Relation names follow the existing Anchor→PROV projection. This is only a
+// UI filter; it does not reinterpret or rewrite the stored provenance.
+function provRelation(data) {
+  const relationByKind = {
+    workflow_participant: "prov:wasAssociatedWith",
+    supervisor: "prov:actedOnBehalfOf",
+    capability_agent: "prov:actedOnBehalfOf",
+    capability_tool: "prov:wasAttributedTo",
+    interaction_source: "prov:wasAssociatedWith",
+    interaction_target: "prov:used",
+    related_task: "prov:wasInformedBy",
+    task_created_by: "prov:wasInformedBy",
+    assigned_to: "prov:wasAssociatedWith",
+    parent_task: "prov:wasInformedBy",
+    caused_by: "prov:wasInformedBy",
+    based_on: "prov:used",
+    generates: "prov:wasGeneratedBy",
+    root: "prov:wasGeneratedBy",
+    task_input_relation: "prov:used",
+    task_output_relation: "prov:wasGeneratedBy",
+    relation_attribute: "anchor:metadata",
+    attribute_value: "anchor:metadata",
+  };
+  return relationByKind[data.kind] || "anchor:metadata";
+}
+
+function updateLegend() {
+  const anchorLegend = document.querySelector(".anchor-legend");
+  const provLegend = document.querySelector(".prov-legend");
+  // Use the native hidden property as well as a class so this remains correct
+  // if a browser serves an older cached stylesheet during development.
+  if (anchorLegend) {
+    anchorLegend.hidden = currentView === "prov";
+    anchorLegend.classList.toggle("is-hidden", currentView === "prov");
+  }
+  if (provLegend) {
+    provLegend.hidden = currentView !== "prov";
+    provLegend.classList.toggle("is-hidden", currentView !== "prov");
+  }
+  const heading = document.getElementById("model-heading");
+  if (heading) heading.textContent = currentView === "prov" ? "W3C PROV" : "Model";
+  [document.getElementById("prov-filter-label"), document.getElementById("prov-relation-filter")].forEach((element) => {
+    if (!element) return;
+    element.hidden = currentView !== "prov";
+    element.classList.toggle("is-hidden", currentView !== "prov");
+  });
+}
+
 function renderGraph(payload) {
   currentPayload = payload;
+  const isProvView = currentView === "prov";
   const visibleNodeIds = new Set(
     payload.nodes
-      .filter((node) => currentView === "full" || (currentView === "interaction" ? isInteractionNode(node.data) : isHierarchyNode(node.data)))
+      .filter((node) => isProvView || currentView === "full" || (currentView === "interaction" ? isInteractionNode(node.data) : isHierarchyNode(node.data)))
       .map((node) => node.data.id),
   );
-  const nodes = payload.nodes.filter((node) => visibleNodeIds.has(node.data.id));
+  let nodes = payload.nodes.filter((node) => visibleNodeIds.has(node.data.id));
+  nodes.forEach((node) => {
+    node.classes = isProvView ? `prov-${provKind(node.data)}` : "";
+    if (isProvView) node.data.prov_type = `prov:${provKind(node.data)}`;
+    else delete node.data.prov_type;
+  });
   const edges = payload.edges.filter((edge) => {
     const data = edge.data;
     if (!visibleNodeIds.has(data.source) || !visibleNodeIds.has(data.target)) return false;
+    edge.classes = isProvView ? "prov-relation" : "";
+    if (isProvView) {
+      edge.data.prov_relation = provRelation(data);
+      return provRelationFilter === "all" || edge.data.prov_relation === provRelationFilter;
+    }
     if (currentView === "full") return true;
     if (currentView === "interaction") {
     return ["workflow_participant", "supervisor", "interaction_source", "interaction_target", "related_task", "task_created_by", "assigned_to", "parent_task", "caused_by", "based_on", "generates", "root"].includes(data.kind);
     }
     return ["workflow_participant", "supervisor", "capability_agent", "capability_tool"].includes(data.kind);
   });
+  if (isProvView && provRelationFilter !== "all") {
+    const connectedNodeIds = new Set(edges.flatMap((edge) => [edge.data.source, edge.data.target]));
+    nodes = nodes.filter((node) => connectedNodeIds.has(node.data.id));
+  }
   currentElements = [...positionNodes(nodes), ...edges];
   graph?.destroy();
   graph = cytoscape({
@@ -157,8 +231,12 @@ function renderGraph(payload) {
       { selector: "node[kind = 'relation']", style: { "shape": "octagon", "width": 34, "height": 34, "font-size": 9 } },
       { selector: "node[kind = 'attribute']", style: { "shape": "ellipse", "width": 30, "height": 30, "font-size": 9 } },
       { selector: "node[kind = 'attribute_value']", style: { "shape": "round-rectangle", "width": 46, "height": 26, "font-size": 8, "text-max-width": 90 } },
+      { selector: "node.prov-agent", style: { "shape": "pentagon", "background-color": "#6f9bc1", "width": 48, "height": 48, "border-color": "#c3ddf0", "border-width": 1.5, "font-size": 11 } },
+      { selector: "node.prov-activity", style: { "shape": "rectangle", "background-color": "#d39b4d", "width": 58, "height": 38, "border-color": "#f5d18f", "border-width": 1.5, "font-size": 11 } },
+      { selector: "node.prov-entity", style: { "shape": "ellipse", "background-color": "#69aea5", "width": 46, "height": 38, "border-color": "#b8e1d9", "border-width": 1.5, "font-size": 10 } },
       { selector: "node[type = 'system'], node[type = 'user']", style: { "opacity": .82 } },
       { selector: "edge", style: { "curve-style": "bezier", "line-color": "#697480", "target-arrow-color": "#a7b0b8", "target-arrow-shape": "triangle", "width": 1, "opacity": .72 } },
+      { selector: "edge.prov-relation", style: { "line-color": "#88a0b6", "target-arrow-color": "#b9cbd8", "target-arrow-shape": "triangle", "width": 1.4, "opacity": .82, "label": "data(label)", "font-size": 8, "color": "#b9cbd8", "text-rotation": "autorotate", "text-background-color": "#071321", "text-background-opacity": .8, "text-background-padding": "2px" } },
       { selector: "edge[kind = 'supervisor'], edge[kind = 'workflow_participant']", style: { "line-color": "#7b8792", "target-arrow-color": "#c6ced5", "width": 1.8 } },
       { selector: "edge[kind = 'capability_agent']", style: { "line-color": "#a37fa0", "target-arrow-color": "#d4afcf", "line-style": "dashed", "width": 1.8 } },
       { selector: "edge[kind = 'capability_tool']", style: { "line-color": "#5f9382", "target-arrow-color": "#9bc2b0", "line-style": "dotted", "width": 1.8 } },
@@ -185,6 +263,24 @@ function renderGraph(payload) {
 }
 
 function positionNodes(nodes) {
+  if (currentView === "prov") {
+    const positions = new Map();
+    const lanes = { agent: 170, activity: 650, entity: 1130 };
+    for (const kind of ["agent", "activity", "entity"]) {
+      const lane = nodes.filter((node) => provKind(node.data) === kind);
+      // PROV graphs often contain many entities. A fixed multi-column grid
+      // keeps the three semantic lanes readable instead of collapsing the
+      // complete graph into one very tall column.
+      const columns = kind === "agent" ? 3 : 4;
+      lane.forEach((node, index) => {
+        const column = index % columns;
+        const row = Math.floor(index / columns);
+        positions.set(node.data.id, { x: lanes[kind] + column * 145, y: 95 + row * 116 });
+      });
+    }
+    for (const node of nodes) node.position = positions.get(node.data.id) || { x: 590, y: 95 };
+    return nodes;
+  }
   if (currentView === "hierarchy") {
     const positions = new Map();
     const workflow = nodes.find((node) => node.data.kind === "workflow");
@@ -315,10 +411,15 @@ async function loadGraph(workflowId) {
 
 document.getElementById("workflow-select").addEventListener("change", (event) => loadGraph(event.target.value));
 document.getElementById("fit-button").addEventListener("click", () => graph?.fit(undefined, 50));
+document.getElementById("prov-relation-filter").addEventListener("change", (event) => {
+  provRelationFilter = event.target.value;
+  if (currentPayload && currentView === "prov") renderGraph(currentPayload);
+});
 document.querySelectorAll(".view-button").forEach((button) => {
   button.addEventListener("click", () => {
     currentView = button.dataset.view;
     document.querySelectorAll(".view-button").forEach((item) => item.classList.toggle("active", item === button));
+    updateLegend();
     if (currentPayload) renderGraph(currentPayload);
   });
 });
@@ -328,3 +429,4 @@ document.getElementById("search").addEventListener("input", (event) => {
   graph.nodes().forEach((node) => node.toggleClass("faded", Boolean(query) && !JSON.stringify(node.data()).toLowerCase().includes(query)));
 });
 loadWorkflows().catch((error) => { document.getElementById("status").textContent = error.message; });
+updateLegend();

@@ -109,13 +109,28 @@ def create_resilient_llm(name: str) -> RateLimitRetryChatModel:
 
 
 def _is_rate_limit(error: Exception) -> bool:
-    text = str(error).lower()
-    return "429" in text or "rate limit" in text or "rate_limit_exceeded" in text
+    return any(
+        token in text
+        for text in _exception_texts(error)
+        for token in ("429", "rate limit", "rate_limit_exceeded")
+    )
 
 
 def _retry_after_seconds(error: Exception) -> float | None:
-    text = str(error)
-    match = re.search(r"retry[- ]after[^0-9]*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
-    if not match:
-        match = re.search(r"try again in\s+(\d+(?:\.\d+)?)s", text, re.IGNORECASE)
-    return float(match.group(1)) if match else None
+    for text in _exception_texts(error):
+        match = re.search(r"retry[- ]after[^0-9]*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+        if not match:
+            match = re.search(r"try again in\s+(\d+(?:\.\d+)?)s", text, re.IGNORECASE)
+        if match:
+            return float(match.group(1))
+    return None
+
+
+def _exception_texts(error: Exception):
+    """Yield messages from wrapped provider/framework exceptions once each."""
+    seen: set[int] = set()
+    current: BaseException | None = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        yield str(current).lower()
+        current = current.__cause__ or current.__context__

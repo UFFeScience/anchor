@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Anchor Provenance Explorer</title>
-    <link rel="stylesheet" href="/static/theme.css" />
+    <link rel="stylesheet" href="/static/theme.css?v=prov3" />
     <script src="https://unpkg.com/cytoscape@3.31.2/dist/cytoscape.min.js"></script>
   </head>
   <body>
@@ -24,17 +24,29 @@
           <button class="view-button active" data-view="interaction" type="button">Interaction flow</button>
           <button class="view-button" data-view="hierarchy" type="button">Hierarchy</button>
           <button class="view-button" data-view="full" type="button">Full model</button>
+          <button class="view-button" data-view="prov" type="button">W3C PROV</button>
         </div>
+        <label id="prov-filter-label" class="prov-filter is-hidden" for="prov-relation-filter">Relation</label>
+        <select id="prov-relation-filter" class="prov-filter is-hidden" aria-label="Filter W3C PROV relations">
+          <option value="all">All relations</option>
+          <option value="prov:wasAssociatedWith">prov:wasAssociatedWith</option>
+          <option value="prov:actedOnBehalfOf">prov:actedOnBehalfOf</option>
+          <option value="prov:used">prov:used</option>
+          <option value="prov:wasGeneratedBy">prov:wasGeneratedBy</option>
+          <option value="prov:wasInformedBy">prov:wasInformedBy</option>
+          <option value="prov:wasAttributedTo">prov:wasAttributedTo</option>
+          <option value="anchor:metadata">Anchor metadata</option>
+        </select>
         <button id="fit-button" type="button">Fit graph</button>
       </div>
     </header>
 
     <main class="workspace">
       <aside class="sidebar">
-        <div class="section-heading">Model</div>
+        <div class="section-heading" id="model-heading">Model</div>
         <label class="search-label" for="search">Search nodes</label>
         <input id="search" type="search" placeholder="interaction, agent, task..." />
-        <div class="legend">
+        <div class="legend anchor-legend">
           <div class="legend-title">Nodes</div>
           <div class="legend-item"><span class="shape-swatch workflow-shape"></span>Workflow</div>
           <div class="legend-item"><span class="shape-swatch participant-agent-shape"></span>Agent participant</div>
@@ -57,6 +69,15 @@
           <div class="legend-item"><span class="line-swatch intention-use-line"></span>Uses intention</div>
           <div class="legend-item"><span class="line-swatch data-line"></span>Task/data relation</div>
         </div>
+        <div class="legend prov-legend is-hidden">
+          <div class="legend-title">W3C PROV elements</div>
+          <div class="legend-item"><span class="prov-swatch prov-agent-swatch"></span>Agent</div>
+          <div class="legend-item"><span class="prov-swatch prov-activity-swatch"></span>Activity</div>
+          <div class="legend-item"><span class="prov-swatch prov-entity-swatch"></span>Entity</div>
+          <div class="legend-title">Relations</div>
+          <div class="legend-item"><span class="line-swatch prov-relation-line"></span>PROV relation</div>
+          <div class="legend-item"><span class="line-swatch prov-qualified-line"></span>Qualified relation metadata</div>
+        </div>
         <div id="summary" class="summary"></div>
       </aside>
 
@@ -70,6 +91,6 @@
         <div id="details" class="details empty">Click a node to inspect it.</div>
       </aside>
     </main>
-    <script src="/static/app.js"></script>
+    <script src="/static/app.js?v=prov3"></script>
   </body>
 </html>

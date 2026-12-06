@@ -31,5 +31,13 @@ examples/commons/complex_phylogenetic_subtree/data/output/*.json
 examples/commons/complex_phylogenetic_subtree/data/output/align
 examples/commons/complex_phylogenetic_subtree/data/output/validated-files
 
+# AQ-Health ETL case study
+aq_health_etl_case_study.ipynb
+examples/commons/aq_health_etl/data/ground_truth_private/
+examples/commons/aq_health_etl/data/runs/
+examples/commons/aq_health_etl/data/metadata/
+examples/commons/aq_health_etl/data/outputs/
+
 .website/
 build/
+.build/

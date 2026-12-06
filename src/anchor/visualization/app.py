@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from anchor.prov.mapper import anchor2prov
 from anchor.visualization.repository import ProvenanceRepository, default_database_path
 
 
@@ -48,6 +50,17 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
         except (FileNotFoundError, RuntimeError) as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/workflows/{workflow_exec_id}/prov")
+    def prov_document(workflow_exec_id: str) -> JSONResponse:
+        """Return the current execution as W3C PROV-JSON without writing a file."""
+
+        try:
+            document = anchor2prov(repository.database_path, workflow_exec_id)
+            serialized = document.serialize(format="json")
+            return JSONResponse(content=json.loads(serialized))
+        except (FileNotFoundError, RuntimeError, KeyError, ValueError) as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return app

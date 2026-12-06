@@ -214,5 +214,8 @@ def treepattern_identify_frequent_subtrees() -> str:
 
 
 if __name__ == "__main__":
+    from anchor.adapters.mcp import install_fastmcp_adapter
+
+    install_fastmcp_adapter(mcp)
     print("--- Starting FastMCP server ---")
     mcp.run()

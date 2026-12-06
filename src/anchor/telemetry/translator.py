@@ -348,8 +348,18 @@ def _as_int(value: Any) -> Optional[int]:
 
 
 def _runtime_environment(span: ReadableSpan) -> RuntimeEnvironment:
+    # MCP task adapters return the runtime resource snapshot from the process
+    # that actually executed the tool.  Prefer it over the OpenTelemetry
+    # resource attached to the BeeAI client span, which describes only the
+    # parent process.
+    server_environment = _parse_json_string(
+        _span_attr(span, "anchor.task.runtime_environment_json")
+    )
+    if not isinstance(server_environment, Mapping):
+        server_environment = {}
+
     def resource(key: str) -> Any:
-        return _resource_attr(span, key)
+        return server_environment.get(key, _resource_attr(span, key))
 
     container_id = resource("container.id")
     pod_name = resource("k8s.pod.name")
@@ -442,6 +452,24 @@ def _execution_telemetry(span: ReadableSpan, scope: str) -> TaskTelemetry:
     wall_time = _span_attr(span, f"{prefix}wall_time_ms")
     if wall_time is not None:
         extra_metrics["wall_time_ms"] = _as_float(wall_time)
+    # For MCP calls the BeeAI process still records useful client-side
+    # overhead, but it must not replace the server-side task measurements.
+    # Preserve it under a separate namespace for analysis.
+    call_prefix = "anchor.call."
+    call_metrics = {
+        name: _as_float(_span_attr(span, f"{call_prefix}{name}"))
+        for name in (
+            "cpu_time_ms",
+            "cpu_usage_percent",
+            "memory_rss_start_mb",
+            "memory_rss_end_mb",
+            "memory_peak_mb",
+            "wall_time_ms",
+        )
+        if _span_attr(span, f"{call_prefix}{name}") is not None
+    }
+    if call_metrics:
+        extra_metrics["call_telemetry"] = call_metrics
     return TaskTelemetry(
         **values,
         extra_metrics=extra_metrics,

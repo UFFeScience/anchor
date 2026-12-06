@@ -199,9 +199,45 @@ The current multi-tool MCP server writes the alignment and subtree artifacts
 under `examples/commons/complex_phylogenetic_subtree/data/output/`; the runner
 clears both locations before a run.
 
+### MCP task telemetry
+
+For MCP-backed tools, the BeeAI examples use `AnchorMCPTool.from_client(...)`
+on the client and `install_fastmcp_adapter(mcp)` after registering server
+tools.  This is a one-time adapter setup: individual tool functions do not
+need decorators, new parameters, or Anchor-specific code.  The client sends
+the task execution identifier as MCP request metadata, and the server adapter
+measures the process that runs the tool, including wall time, CPU time, and
+resident memory.  Those measurements are attached to the existing BeeAI tool
+span and persisted as the task execution telemetry.  The BeeAI-side call
+overhead remains available separately under `call_telemetry`.
+
 Anchor stores captured workflow data under `.anchor/workflow_db.sqlite` by default.
 
 If you change `ANCHOR_OUTPUT_PATH`, replace `.anchor` in the paths above with your configured directory.
+
+### Runtime and placement metadata
+
+The MCP task adapter records CPU time, CPU usage, resident memory, wall time,
+process ID, host, operating system, architecture, and execution placement for
+every instrumented task. Local and container execution are detected
+automatically. For Kubernetes or cloud runs, configure values that are not
+provided by the platform in the environment of the MCP server:
+
+```env
+POD_NAME=worker-0
+NODE_NAME=node-01
+CLUSTER_NAME=research-cluster
+POD_NAMESPACE=agent-workflows
+CLOUD_PROVIDER=aws
+CLOUD_REGION=us-east-1
+OTEL_SERVICE_NAME=anchor-mcp-server
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment=cluster
+```
+
+The adapter also accepts the `K8S_POD_NAME`, `K8S_NODE_NAME`,
+`K8S_CLUSTER_NAME`, `K8S_NAMESPACE`, `AWS_REGION`, and
+`AWS_DEFAULT_REGION` aliases. These variables describe the MCP server process
+that executes the task, not only the BeeAI client process.
 
 ## Persistence
 
