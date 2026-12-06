@@ -29,6 +29,19 @@ Set `GROQ_API_KEY` in `.env` for the agentic workflow. The fixed `naive` and
 PYTHONPATH=src uv run --extra aq-health python -m examples.commons.aq_health_etl.prepare_data
 ```
 
+By default, the generator creates 120 days. To choose another size, use
+`--days` and, preferably, a separate directory for each case:
+
+```bash
+PYTHONPATH=src uv run --extra aq-health \
+  python -m examples.commons.aq_health_etl.prepare_data \
+  --root .anchor/experiments/aq_health_etl/case-3650 \
+  --days 3650 \
+  --seed 7
+```
+
+The `--seed` option is also optional and makes the dataset reproducible.
+
 This creates public inputs under `data/input/` and evaluation-only truth under
 `data/ground_truth_private/`.  The truth directory must not be exposed to the
 MCP server or to agents.
@@ -179,6 +192,10 @@ PYTHONPATH=src uv run --extra beeai --extra aq-health \
 The runner prints an ISO-8601 UTC timestamp when each attempt starts and
 finishes, together with its condition, attempt number, and `run_id`. Detailed
 child-process output remains in that attempt's stdout and stderr log files.
+Each attempt has a 900-second wall-clock timeout by default. A timed-out
+attempt is terminated, recorded as invalid with `timed_out=true`, and the
+runner proceeds to the next attempt. Change the limit with
+`--attempt-timeout-seconds`.
 
 To run the complete matrix:
 

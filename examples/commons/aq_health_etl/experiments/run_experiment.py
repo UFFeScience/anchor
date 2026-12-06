@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -157,6 +158,51 @@ def _condition_root(output_root: Path, experiment_id: str, condition: str) -> Pa
     return output_root / experiment_id / condition
 
 
+def _terminate_process(process: subprocess.Popen[bytes]) -> None:
+    """Terminate a workflow and its MCP child process, when possible."""
+
+    if os.name == "posix":
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=5)
+                return
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            return
+    else:
+        process.kill()
+    process.wait()
+
+
+def _run_attempt_process(
+    command: list[str],
+    *,
+    env: dict[str, str],
+    stdout: Any,
+    stderr: Any,
+    timeout_seconds: float | None,
+) -> tuple[int, bool]:
+    """Run one workflow process and enforce an optional wall-clock timeout."""
+
+    process = subprocess.Popen(
+        command,
+        cwd=REPO_ROOT,
+        env=env,
+        stdout=stdout,
+        stderr=stderr,
+        stdin=subprocess.DEVNULL,
+        start_new_session=(os.name == "posix"),
+    )
+    try:
+        process.wait(timeout=timeout_seconds)
+        return process.returncode, False
+    except subprocess.TimeoutExpired:
+        _terminate_process(process)
+        return process.returncode if process.returncode is not None else 124, True
+
+
 def _base_environment() -> dict[str, str]:
     load_dotenv(REPO_ROOT / ".env")
     env = os.environ.copy()
@@ -211,6 +257,7 @@ def _run_attempt(
     condition_root: Path,
     attempt: int,
     experiment_id: str,
+    timeout_seconds: float | None,
 ) -> dict[str, Any]:
     run_id = f"{experiment_id}-{condition}-{attempt:03d}-{uuid4().hex[:6]}"
     runs_root = condition_root / "runs"
@@ -250,19 +297,23 @@ def _run_attempt(
         with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open(
             "w", encoding="utf-8"
         ) as stderr:
-            completed = subprocess.run(
+            returncode, timed_out = _run_attempt_process(
                 command,
-                cwd=REPO_ROOT,
                 env=env,
                 stdout=stdout,
                 stderr=stderr,
-                check=False,
+                timeout_seconds=timeout_seconds,
             )
-        returncode = completed.returncode
+            if timed_out:
+                stderr.write(
+                    f"\n[anchor] attempt timed out after {timeout_seconds}s; "
+                    "workflow process group terminated.\n"
+                )
     except OSError as exc:
         stdout_path.write_text("", encoding="utf-8")
         stderr_path.write_text(str(exc), encoding="utf-8")
         returncode = 127
+        timed_out = False
     wall_seconds = round(time.perf_counter() - started, 6)
 
     validation: dict[str, Any] | None = None
@@ -291,6 +342,8 @@ def _run_attempt(
         returncode,
         agentic=condition in AGENTIC_CONDITIONS,
     )
+    if timed_out:
+        invalid_reason = f"timeout_after_{timeout_seconds:g}s"
     provenance_after = _provenance_stats(db_path) if condition == "agentic-anchor" else None
     run_stats = {
         "task_metadata": _task_metadata(run_root),
@@ -306,7 +359,10 @@ def _run_attempt(
         "ended_at": _timestamp(),
         "wall_seconds": wall_seconds,
         "returncode": returncode,
+        "timed_out": timed_out,
+        "timeout_seconds": timeout_seconds,
         "valid": valid,
+        "status": "finished" if valid else "failed",
         "invalid_reason": invalid_reason,
         "validation_error": validation_error,
         "stdout_log": str(stdout_path),
@@ -328,7 +384,7 @@ def _run_attempt(
     _write_json(run_root / "experiment_record.json", record)
     print(
         f"[{record['ended_at']}] [{condition}] finished attempt={attempt} "
-        f"run_id={run_id} valid={valid} wall={wall_seconds}s",
+        f"run_id={run_id} status={record['status']} wall={wall_seconds}s",
         flush=True,
     )
     return record
@@ -343,6 +399,7 @@ def run_condition(
     valid_target: int,
     control_repetitions: int,
     max_attempts: int | None,
+    timeout_seconds: float | None,
     resume: bool,
 ) -> dict[str, Any]:
     condition_root = _condition_root(output_root, experiment_id, condition)
@@ -369,6 +426,7 @@ def run_condition(
             condition_root=condition_root,
             attempt=attempts,
             experiment_id=experiment_id,
+            timeout_seconds=timeout_seconds,
         )
         _append_jsonl(records_path, record)
         if record["valid"]:
@@ -386,6 +444,7 @@ def run_condition(
         "valid_runs": valid_count,
         "attempts": attempts,
         "max_attempts": max_attempts,
+        "attempt_timeout_seconds": timeout_seconds,
         "complete": valid_count >= target,
         "records": str(records_path),
         "updated_at": _timestamp(),
@@ -419,12 +478,23 @@ def main() -> None:
         default=None,
         help="Optional safety cap per condition; without it, agentic runs continue until target.",
     )
+    parser.add_argument(
+        "--attempt-timeout-seconds",
+        type=float,
+        default=900.0,
+        help=(
+            "Maximum wall-clock time for one attempt. The workflow and its MCP "
+            "child process are terminated when this limit is reached (default: 900)."
+        ),
+    )
     parser.add_argument("--resume", action="store_true", help="Continue from attempts.jsonl.")
     args = parser.parse_args()
     if args.valid_target < 0 or args.control_repetitions < 0 or (
         args.max_attempts is not None and args.max_attempts < 0
     ):
         parser.error("targets and max-attempts must be non-negative")
+    if args.attempt_timeout_seconds <= 0:
+        parser.error("--attempt-timeout-seconds must be positive")
     if args.days is not None and args.days < 16:
         parser.error("--days must be at least 16 for the synthetic anomaly windows")
     case_root = args.case_root.resolve()
@@ -470,6 +540,7 @@ def main() -> None:
                 valid_target=args.valid_target,
                 control_repetitions=args.control_repetitions,
                 max_attempts=args.max_attempts,
+                timeout_seconds=args.attempt_timeout_seconds,
                 resume=args.resume,
             )
         )
