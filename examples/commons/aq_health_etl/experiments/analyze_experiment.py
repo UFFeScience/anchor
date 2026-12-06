@@ -89,15 +89,21 @@ def _enrich_control_durations(condition_root: Path, records: list[dict[str, Any]
         run_id = record.get("run_id")
         if not run_id:
             continue
-        summary_path = condition_root / "runs" / str(run_id) / "summary.json"
-        if not summary_path.exists():
-            continue
-        try:
-            payload = json.loads(summary_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if payload.get("seconds") is not None:
-            record["pipeline_seconds"] = payload["seconds"]
+        run_dir = condition_root / "runs" / str(run_id)
+        # Current experiment runs write experiment_record.json. Keep the
+        # summary.json fallback for records produced by the deterministic
+        # runner before the experiment wrapper was introduced.
+        for path in (run_dir / "experiment_record.json", run_dir / "summary.json"):
+            if not path.exists():
+                continue
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            seconds = payload.get("pipeline_seconds", payload.get("seconds"))
+            if seconds is not None:
+                record["pipeline_seconds"] = seconds
+                break
 
 
 def _provenance_summary(db_path: Path) -> dict[str, Any]:

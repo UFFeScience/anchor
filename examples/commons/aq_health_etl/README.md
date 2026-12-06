@@ -206,7 +206,10 @@ PYTHONPATH=src uv run --extra aq-health \
   --condition all --valid-target 30 --control-repetitions 30
 ```
 
-Use `--resume` to continue an interrupted condition. The output layout is
+Use `--resume` to continue an interrupted condition. The runner reads the
+existing `attempts.jsonl`, recovers completed `experiment_record.json` files,
+and marks orphaned run directories as failed before continuing with the next
+attempt number. It also rewrites the condition summaries. The output layout is
 `.anchor/experiments/aq_health_etl/<experiment-id>/<condition>/`, with
 `attempts.jsonl`, `summary.json`, per-attempt logs and run artifacts. The
 Anchor condition additionally writes `provenance.sqlite`; the no-Anchor and

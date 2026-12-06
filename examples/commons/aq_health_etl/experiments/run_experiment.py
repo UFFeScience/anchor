@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import signal
 import sqlite3
 import subprocess
@@ -43,6 +44,7 @@ DEFAULT_CASE_ROOT = REPO_ROOT / "examples/commons/aq_health_etl/data"
 DEFAULT_OUTPUT_ROOT = REPO_ROOT / ".anchor/experiments/aq_health_etl"
 AGENTIC_CONDITIONS = ("agentic-no-anchor", "agentic-anchor")
 ALL_CONDITIONS = ("naive", "reference", *AGENTIC_CONDITIONS)
+ATTEMPT_SUFFIX = re.compile(r"-(\d{3})-[0-9a-f]{6}$")
 
 
 def _timestamp() -> str:
@@ -156,6 +158,95 @@ def _validity(
 
 def _condition_root(output_root: Path, experiment_id: str, condition: str) -> Path:
     return output_root / experiment_id / condition
+
+
+def _attempt_number(run_id: str, *, experiment_id: str, condition: str) -> int | None:
+    prefix = f"{experiment_id}-{condition}-"
+    if not run_id.startswith(prefix):
+        return None
+    match = ATTEMPT_SUFFIX.search(run_id)
+    return int(match.group(1)) if match else None
+
+
+def _recover_interrupted_attempts(
+    condition_root: Path,
+    records_path: Path,
+    existing: list[dict[str, Any]],
+    *,
+    experiment_id: str,
+    condition: str,
+    timeout_seconds: float | None,
+) -> list[dict[str, Any]]:
+    """Recover completed records and orphaned attempts before resuming.
+
+    A machine shutdown or OOM can happen after the child process creates its
+    run directory but before the parent appends to ``attempts.jsonl``. Those
+    directories must count as attempts, otherwise ``--resume`` would reuse the
+    same attempt number and hide the interruption.
+    """
+
+    runs_root = condition_root / "runs"
+    if not runs_root.exists():
+        return existing
+    known = {str(record.get("run_id")) for record in existing if record.get("run_id")}
+    recovered: list[dict[str, Any]] = []
+    db_path = condition_root / "provenance.sqlite"
+    for run_root in sorted(path for path in runs_root.iterdir() if path.is_dir()):
+        run_id = run_root.name
+        attempt = _attempt_number(run_id, experiment_id=experiment_id, condition=condition)
+        if attempt is None or run_id in known:
+            continue
+        record_path = run_root / "experiment_record.json"
+        record: dict[str, Any] | None = None
+        if record_path.exists():
+            try:
+                record = json.loads(record_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                record = None
+        if record is None:
+            recovered_at = datetime.fromtimestamp(
+                run_root.stat().st_mtime, tz=timezone.utc
+            ).isoformat()
+            log_root = condition_root / "logs"
+            record = {
+                "experiment_id": experiment_id,
+                "condition": condition,
+                "attempt": attempt,
+                "run_id": run_id,
+                "started_at": recovered_at,
+                "ended_at": _timestamp(),
+                "wall_seconds": None,
+                "returncode": None,
+                "timed_out": False,
+                "timeout_seconds": timeout_seconds,
+                "valid": False,
+                "status": "failed",
+                "invalid_reason": "interrupted_before_recording",
+                "validation_error": (
+                    "The parent experiment process stopped before it wrote "
+                    "experiment_record.json."
+                ),
+                "stdout_log": str(log_root / f"{run_id}.stdout.log"),
+                "stderr_log": str(log_root / f"{run_id}.stderr.log"),
+                "run_root": str(run_root),
+                "metrics": {},
+                "pipeline_seconds": None,
+                "warehouse": {},
+                "task_metadata": _task_metadata(run_root),
+                "provenance": _provenance_stats(db_path) if condition == "agentic-anchor" else None,
+                "provenance_delta": None,
+            }
+        else:
+            record.setdefault("experiment_id", experiment_id)
+            record.setdefault("condition", condition)
+            record.setdefault("attempt", attempt)
+            record.setdefault("status", "finished" if record.get("valid") else "failed")
+            record.setdefault("timed_out", False)
+            record.setdefault("timeout_seconds", timeout_seconds)
+        _append_jsonl(records_path, record)
+        recovered.append(record)
+        known.add(run_id)
+    return existing + recovered
 
 
 def _terminate_process(process: subprocess.Popen[bytes]) -> None:
@@ -414,10 +505,30 @@ def run_condition(
         for line in records_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 existing.append(json.loads(line))
+    records_before_recovery = len(existing)
+    if resume:
+        existing = _recover_interrupted_attempts(
+            condition_root,
+            records_path,
+            existing,
+            experiment_id=experiment_id,
+            condition=condition,
+            timeout_seconds=timeout_seconds,
+        )
+        recovered_count = len(existing) - records_before_recovery
+        if recovered_count:
+            print(
+                f"[{condition}] recovered {recovered_count} interrupted attempt(s) "
+                f"from the run directories",
+                flush=True,
+            )
 
     target = valid_target if condition in AGENTIC_CONDITIONS else control_repetitions
     valid_count = sum(1 for record in existing if record.get("valid"))
-    attempts = len(existing)
+    attempts = max(
+        (int(record.get("attempt", 0)) for record in existing),
+        default=0,
+    )
     while valid_count < target and (max_attempts is None or attempts < max_attempts):
         attempts += 1
         record = _run_attempt(
