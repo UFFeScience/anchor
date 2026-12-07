@@ -197,6 +197,12 @@ attempt is terminated, recorded as invalid with `timed_out=true`, and the
 runner proceeds to the next attempt. Change the limit with
 `--attempt-timeout-seconds`.
 
+After validation, the runner removes each run's bulky `artifacts/` and
+`diagnostics/` directories by default. It keeps `experiment_record.json`,
+metadata, logs, the warehouse, and the Anchor SQLite database. Use
+`--keep-artifacts` when you need to revalidate or inspect the full tool
+outputs.
+
 To run the complete matrix:
 
 ```bash
@@ -211,9 +217,10 @@ existing `attempts.jsonl`, recovers completed `experiment_record.json` files,
 and marks orphaned run directories as failed before continuing with the next
 attempt number. It also rewrites the condition summaries. The output layout is
 `.anchor/experiments/aq_health_etl/<experiment-id>/<condition>/`, with
-`attempts.jsonl`, `summary.json`, per-attempt logs and run artifacts. The
+`attempts.jsonl`, `summary.json`, per-attempt logs and run metadata. The
 Anchor condition additionally writes `provenance.sqlite`; the no-Anchor and
-fixed-plan controls do not create a provenance database.
+fixed-plan controls do not create a provenance database. Per-tool artifacts
+and diagnostics are retained only when `--keep-artifacts` is used.
 
 ## Analyze a copied experiment
 

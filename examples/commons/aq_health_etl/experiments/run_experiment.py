@@ -24,6 +24,7 @@ import json
 import os
 import re
 import signal
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -135,6 +136,20 @@ def _provenance_delta(
     }
 
 
+def _cleanup_run_payload(run_root: Path) -> str | None:
+    """Remove bulky tool payloads after validation while keeping run metadata."""
+
+    try:
+        for directory_name in ("artifacts", "diagnostics"):
+            try:
+                shutil.rmtree(run_root / directory_name)
+            except FileNotFoundError:
+                pass
+    except OSError as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return None
+
+
 def _validity(
     validation: dict[str, Any] | None,
     returncode: int,
@@ -176,6 +191,7 @@ def _recover_interrupted_attempts(
     experiment_id: str,
     condition: str,
     timeout_seconds: float | None,
+    cleanup_artifacts: bool,
 ) -> list[dict[str, Any]]:
     """Recover completed records and orphaned attempts before resuming.
 
@@ -243,6 +259,11 @@ def _recover_interrupted_attempts(
             record.setdefault("status", "finished" if record.get("valid") else "failed")
             record.setdefault("timed_out", False)
             record.setdefault("timeout_seconds", timeout_seconds)
+        if cleanup_artifacts:
+            cleanup_error = _cleanup_run_payload(run_root)
+            record["artifacts_cleaned"] = cleanup_error is None
+            record["cleanup_error"] = cleanup_error
+        _write_json(record_path, record)
         _append_jsonl(records_path, record)
         recovered.append(record)
         known.add(run_id)
@@ -349,6 +370,7 @@ def _run_attempt(
     attempt: int,
     experiment_id: str,
     timeout_seconds: float | None,
+    cleanup_artifacts: bool,
 ) -> dict[str, Any]:
     run_id = f"{experiment_id}-{condition}-{attempt:03d}-{uuid4().hex[:6]}"
     runs_root = condition_root / "runs"
@@ -472,6 +494,9 @@ def _run_attempt(
         "provenance": run_stats["provenance"],
         "provenance_delta": run_stats["provenance_delta"],
     }
+    cleanup_error = _cleanup_run_payload(run_root) if cleanup_artifacts else None
+    record["artifacts_cleaned"] = cleanup_artifacts and cleanup_error is None
+    record["cleanup_error"] = cleanup_error
     _write_json(run_root / "experiment_record.json", record)
     print(
         f"[{record['ended_at']}] [{condition}] finished attempt={attempt} "
@@ -491,6 +516,7 @@ def run_condition(
     control_repetitions: int,
     max_attempts: int | None,
     timeout_seconds: float | None,
+    cleanup_artifacts: bool,
     resume: bool,
 ) -> dict[str, Any]:
     condition_root = _condition_root(output_root, experiment_id, condition)
@@ -514,6 +540,7 @@ def run_condition(
             experiment_id=experiment_id,
             condition=condition,
             timeout_seconds=timeout_seconds,
+            cleanup_artifacts=cleanup_artifacts,
         )
         recovered_count = len(existing) - records_before_recovery
         if recovered_count:
@@ -538,6 +565,7 @@ def run_condition(
             attempt=attempts,
             experiment_id=experiment_id,
             timeout_seconds=timeout_seconds,
+            cleanup_artifacts=cleanup_artifacts,
         )
         _append_jsonl(records_path, record)
         if record["valid"]:
@@ -598,6 +626,11 @@ def main() -> None:
             "child process are terminated when this limit is reached (default: 900)."
         ),
     )
+    parser.add_argument(
+        "--keep-artifacts",
+        action="store_true",
+        help="Keep per-run artifacts and diagnostics instead of deleting them after validation.",
+    )
     parser.add_argument("--resume", action="store_true", help="Continue from attempts.jsonl.")
     args = parser.parse_args()
     if args.valid_target < 0 or args.control_repetitions < 0 or (
@@ -652,6 +685,7 @@ def main() -> None:
                 control_repetitions=args.control_repetitions,
                 max_attempts=args.max_attempts,
                 timeout_seconds=args.attempt_timeout_seconds,
+                cleanup_artifacts=not args.keep_artifacts,
                 resume=args.resume,
             )
         )
