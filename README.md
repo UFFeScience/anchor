@@ -122,17 +122,78 @@ ANCHOR_DB_PATH=.anchor/workflow_db.sqlite
 
 Anchor includes a small read-only visual explorer for the default SQLite provenance database. It shows the
 workflow model as an interactive graph and lets you inspect workflow, participant, task, interaction, and intention
-nodes. Run it with the optional UI dependencies:
+nodes. When a registered query pack is available, the `Provenance queries` mode also exposes its read-only
+provenance queries and the optional workflow context from `workflow_metadata.json`. Use the `Visualization` mode
+for graph views, execution selection, legends, node inspection, and graph fitting. Run it with the optional UI dependencies:
 
 ```bash
 uv sync --extra ui --no-editable --reinstall-package anchor-agentic-provenance
 PYTHONPATH=src uv run --no-sync python -m anchor.visualization.app
 ```
 
+To load the AQ-Health ETL query pack explicitly, pass its directory:
+
+```bash
+PYTHONPATH=src uv run --no-sync python -m anchor.visualization.app \
+  --db-path .anchor/experiments/aq_health_etl/pilot-one/agentic-anchor/provenance.sqlite \
+  --query-dir examples/commons/aq_health_etl/queries
+```
+
+The same query directory can be selected with `ANCHOR_QUERY_DIR`. Query packs contain a `manifest.json` with the
+registered SQL files and may contain `workflow_metadata.json` with a workflow description, highlighted facts, links,
+and the query identifiers featured for that workflow. Each query declares whether it can inspect one execution, all
+executions of the selected workflow definition, or the complete database. The UI does not accept arbitrary SQL; this
+keeps the explorer read-only and makes the displayed provenance questions reproducible.
+
 Then open `http://127.0.0.1:8765`. The explorer never writes to the database. The first version is intended for
 completed workflow executions; live trace updates will require incremental persistence in the collector.
 If the workflow was run under an experiment directory, pass that database explicitly, for example
 `.anchor/experiments/hf_smoke/workflow_db.sqlite`.
+
+### Frozen static demo
+
+The repository also contains a privacy-audited static snapshot under `demo/`.
+It has no SQLite database, input data, artifacts, diagnostics, logs, API keys,
+or ground truth. The graph, workflow profile, query catalog, and query results
+are bundled as sanitized JSON fixtures so the page can be published with
+GitHub Pages.
+
+To regenerate it from a selected execution, use the exporter with an explicit
+database and query pack:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m anchor.visualization.export_demo \
+  --db-path .anchor/experiments/aq_health_etl/pilot-agentic-anchor-3650/agentic-anchor/provenance.sqlite \
+  --query-dir examples/commons/aq_health_etl/queries \
+  --output demo --force
+```
+
+For local review, serve the directory over HTTP because browsers restrict JSON
+requests from `file://` pages:
+
+```bash
+python -m http.server 8000 --directory demo
+```
+
+Then open `http://127.0.0.1:8000`. The exporter runs a privacy audit and
+refuses to finish if local paths, credentials, or email addresses remain in
+the generated bundle.
+
+#### Publish the frozen demo on GitHub Pages
+
+The repository includes a GitHub Actions workflow that publishes only the
+contents of `demo/` as a static site. On GitHub, enable it once under
+`Settings` -> `Pages` -> `Build and deployment`, selecting `GitHub Actions` as
+the source. Then push the workflow and the `demo/` directory to `main`, or
+start `Deploy provenance demo` manually from the `Actions` tab. For this
+repository, the resulting address is
+`https://uffescience.github.io/anchor/` (the deployment job also reports the
+exact URL). GitHub Pages serves the bundled JSON fixtures in the browser; it
+does not need Python, SQLite, a running API, input data, or `GROQ_API_KEY`.
+
+Regenerate and commit the demo only when a new snapshot is intentionally
+selected. The exporter keeps the bundle self-contained and repeats its
+privacy audit before writing it.
 
 On macOS, if `uv run` reports `No module named 'anchor'`, the Python runtime is
 usually skipping the editable `.pth` file inside the hidden `.venv` directory.

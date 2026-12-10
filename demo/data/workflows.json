@@ -1,0 +1,15 @@
+{
+  "workflows": [
+    {
+      "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+      "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd",
+      "workflow_name": "beeai-agentic",
+      "workflow_description": "Workflow inferred from OpenInference spans.",
+      "status": "finished",
+      "started_at": "2026-12-04T12:53:01.638119Z",
+      "ended_at": "2026-12-04T12:54:29.476931Z",
+      "label": "Run 60f9d6f1",
+      "goal": "Start the AQ-Health ETL workflow with this JSON task envelope. Use only the handoff tools and preserve every artifact reference:\n{\"source_dir\": \"<local-path>\", \"run_id\": \"pilot-agentic-anchor-3650-agentic-anchor-001-e290b1\", \"output_dir\": \"<local-path>\", \"artifacts\": {}}"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # Anchor TODO
-
+  
 ## Provenance
 
 - [x] Migrate the remaining BeeAI examples from the legacy collector to `SpanCollector`.
@@ -7,7 +7,16 @@
 - [x] Finish the interaction-centric explorer and hierarchy view against the canonical SQLite schema.
 - [x] Adapt Sailor queries and the BeeAI provenance adapter to `participants`, `interactions` and `task_executions`.
 
-## Deferred
+## Visualization and query TODO
+
+- [ ] Add a read-only provenance query browser to the Explorer. It should load a directory of saved SQL queries, expose them in a menu, allow a user to run a selected query against the current SQLite database, and render the result as a table. Ad-hoc SQL should be restricted to read-only statements with a row limit.
+- [ ] Improve UI
+
+## Candidate provenance questions
+
+- Which capability/tool alternatives were available for each activity, which implementation did the agent select, and what was the observed task outcome and runtime?
+
+## Deferred follow-up
 
 - [ ] Expand Sailor integration and behavioral tests, including provenance-backed recommendations across multiple workflow executions.
 - [ ] Add distributed runtime/resource propagation for tasks executed in separate workers or MCP servers.

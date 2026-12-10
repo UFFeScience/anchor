@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "title": "Anchor Provenance Explorer demo",
+  "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+  "privacy": {
+    "sqlite_included": false,
+    "input_data_included": false,
+    "artifacts_included": false,
+    "diagnostics_included": false,
+    "ground_truth_included": false,
+    "values_sanitized": true
+  }
+}

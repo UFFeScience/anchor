@@ -1,0 +1,3654 @@
+{
+  "Q1": {
+    "execution": {
+      "query": {
+        "id": "Q1",
+        "file": "Q1_causal_chain.sql",
+        "title": "Causal chain for outlier detection",
+        "description": "Trace interactions and decisions that led to an outlier-detection task.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "execution",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "execution",
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "root_task_exec_id",
+        "causal_depth_from_target",
+        "interaction_id",
+        "interaction_type",
+        "timestamp",
+        "source_participant",
+        "target_participant",
+        "related_task",
+        "related_task_exec_id",
+        "based_on_intention_id",
+        "intention_goal",
+        "caused_by_interaction_id"
+      ],
+      "rows": [
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 12,
+          "interaction_id": "f84798b6-d4b8-4990-b24c-6df0cba93538",
+          "interaction_type": "message",
+          "timestamp": "2026-12-04T12:53:01.638119Z",
+          "source_participant": "Workflow User",
+          "target_participant": "orchestrator_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": null
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 11,
+          "interaction_id": "9225c731-034b-4cf3-8de2-6b52fb804490",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:01.641140Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "f84798b6-d4b8-4990-b24c-6df0cba93538"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 10,
+          "interaction_id": "6ef8f975-d708-4796-806f-3f039c9b2c75",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:53:03.196126Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "think",
+          "related_task": "run_think",
+          "related_task_exec_id": "5a4d3339-33ee-4c8b-b78c-8776056225c9",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "9225c731-034b-4cf3-8de2-6b52fb804490"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 9,
+          "interaction_id": "15d75a0b-c8e6-47c8-933c-7d65d3440fc5",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:03.200643Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": "bfe4af25-dac1-542d-8c2b-c504414de965",
+          "intention_goal": "Plan: Execute the AQ-Health ETL workflow in six stages using the handoff tools. Stage order: 1) ingestion_agent to extract and normalize raw data; 2) integration_agent to resolve stations, assign districts, and merge weather/health feeds; 3) cleaning_agent to deduplicate, detect faulty readings, and resample/impute hourly data; 4) analytics_agent to aggregate districts, compute AQI, build analysis table, and estimate health effects; 5) delivery_agent to run quality checks and persist final outputs to the warehouse. Use the provided JSON envelope, preserving the run_id and artifact references throughout. Call each agent sequentially, passing the same envelope (with updated artifacts) to maintain continuity.",
+          "caused_by_interaction_id": "6ef8f975-d708-4796-806f-3f039c9b2c75"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 8,
+          "interaction_id": "86e33554-5447-4c51-8165-3ee29362a684",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:04.096382Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "ingestion_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "15d75a0b-c8e6-47c8-933c-7d65d3440fc5"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 7,
+          "interaction_id": "01b69f0d-9e2a-4603-aaf1-991755adc93c",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:33.792948Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "86e33554-5447-4c51-8165-3ee29362a684"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 6,
+          "interaction_id": "763815cb-cb88-4259-aab8-4fae6b868688",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:34.444583Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "integration_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "01b69f0d-9e2a-4603-aaf1-991755adc93c"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 5,
+          "interaction_id": "9b8aa191-e2aa-4e34-9de4-46ccd4b41b27",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:50.772976Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "763815cb-cb88-4259-aab8-4fae6b868688"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 4,
+          "interaction_id": "c77773f9-88e8-40aa-9902-3c963d1ec56a",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:51.805316Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "cleaning_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "9b8aa191-e2aa-4e34-9de4-46ccd4b41b27"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 3,
+          "interaction_id": "3fdf9d90-0617-4826-aee0-a13f982c7366",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:51.813478Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "c77773f9-88e8-40aa-9902-3c963d1ec56a"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 2,
+          "interaction_id": "c83df30b-b213-41c9-afb4-7a6ffa9d9a38",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:53:53.405603Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": "deduplicate__exact_key",
+          "related_task": "run_deduplicate__exact_key",
+          "related_task_exec_id": "6b2a29ea-2533-40d6-982a-2b3563f1277a",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "3fdf9d90-0617-4826-aee0-a13f982c7366"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 1,
+          "interaction_id": "5f9a502f-15ef-4585-a6b0-2337bb8bfc60",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:54:00.154606Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "c83df30b-b213-41c9-afb4-7a6ffa9d9a38"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 0,
+          "interaction_id": "11fa19b3-5e74-47b6-939b-ffa6a8c636c6",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:54:01.268411Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": "detect_outliers__iqr_per_station",
+          "related_task": "run_detect_outliers__iqr_per_station",
+          "related_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "5f9a502f-15ef-4585-a6b0-2337bb8bfc60"
+        }
+      ],
+      "row_count": 13,
+      "truncated": false
+    },
+    "workflow": {
+      "query": {
+        "id": "Q1",
+        "file": "Q1_causal_chain.sql",
+        "title": "Causal chain for outlier detection",
+        "description": "Trace interactions and decisions that led to an outlier-detection task.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "execution",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "workflow",
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "root_task_exec_id",
+        "causal_depth_from_target",
+        "interaction_id",
+        "interaction_type",
+        "timestamp",
+        "source_participant",
+        "target_participant",
+        "related_task",
+        "related_task_exec_id",
+        "based_on_intention_id",
+        "intention_goal",
+        "caused_by_interaction_id"
+      ],
+      "rows": [
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 12,
+          "interaction_id": "f84798b6-d4b8-4990-b24c-6df0cba93538",
+          "interaction_type": "message",
+          "timestamp": "2026-12-04T12:53:01.638119Z",
+          "source_participant": "Workflow User",
+          "target_participant": "orchestrator_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": null
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 11,
+          "interaction_id": "9225c731-034b-4cf3-8de2-6b52fb804490",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:01.641140Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "f84798b6-d4b8-4990-b24c-6df0cba93538"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 10,
+          "interaction_id": "6ef8f975-d708-4796-806f-3f039c9b2c75",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:53:03.196126Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "think",
+          "related_task": "run_think",
+          "related_task_exec_id": "5a4d3339-33ee-4c8b-b78c-8776056225c9",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "9225c731-034b-4cf3-8de2-6b52fb804490"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 9,
+          "interaction_id": "15d75a0b-c8e6-47c8-933c-7d65d3440fc5",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:03.200643Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": "bfe4af25-dac1-542d-8c2b-c504414de965",
+          "intention_goal": "Plan: Execute the AQ-Health ETL workflow in six stages using the handoff tools. Stage order: 1) ingestion_agent to extract and normalize raw data; 2) integration_agent to resolve stations, assign districts, and merge weather/health feeds; 3) cleaning_agent to deduplicate, detect faulty readings, and resample/impute hourly data; 4) analytics_agent to aggregate districts, compute AQI, build analysis table, and estimate health effects; 5) delivery_agent to run quality checks and persist final outputs to the warehouse. Use the provided JSON envelope, preserving the run_id and artifact references throughout. Call each agent sequentially, passing the same envelope (with updated artifacts) to maintain continuity.",
+          "caused_by_interaction_id": "6ef8f975-d708-4796-806f-3f039c9b2c75"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 8,
+          "interaction_id": "86e33554-5447-4c51-8165-3ee29362a684",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:04.096382Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "ingestion_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "15d75a0b-c8e6-47c8-933c-7d65d3440fc5"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 7,
+          "interaction_id": "01b69f0d-9e2a-4603-aaf1-991755adc93c",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:33.792948Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "86e33554-5447-4c51-8165-3ee29362a684"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 6,
+          "interaction_id": "763815cb-cb88-4259-aab8-4fae6b868688",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:34.444583Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "integration_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "01b69f0d-9e2a-4603-aaf1-991755adc93c"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 5,
+          "interaction_id": "9b8aa191-e2aa-4e34-9de4-46ccd4b41b27",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:50.772976Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "763815cb-cb88-4259-aab8-4fae6b868688"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 4,
+          "interaction_id": "c77773f9-88e8-40aa-9902-3c963d1ec56a",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:51.805316Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "cleaning_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "9b8aa191-e2aa-4e34-9de4-46ccd4b41b27"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 3,
+          "interaction_id": "3fdf9d90-0617-4826-aee0-a13f982c7366",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:51.813478Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "c77773f9-88e8-40aa-9902-3c963d1ec56a"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 2,
+          "interaction_id": "c83df30b-b213-41c9-afb4-7a6ffa9d9a38",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:53:53.405603Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": "deduplicate__exact_key",
+          "related_task": "run_deduplicate__exact_key",
+          "related_task_exec_id": "6b2a29ea-2533-40d6-982a-2b3563f1277a",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "3fdf9d90-0617-4826-aee0-a13f982c7366"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 1,
+          "interaction_id": "5f9a502f-15ef-4585-a6b0-2337bb8bfc60",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:54:00.154606Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "c83df30b-b213-41c9-afb4-7a6ffa9d9a38"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 0,
+          "interaction_id": "11fa19b3-5e74-47b6-939b-ffa6a8c636c6",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:54:01.268411Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": "detect_outliers__iqr_per_station",
+          "related_task": "run_detect_outliers__iqr_per_station",
+          "related_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "5f9a502f-15ef-4585-a6b0-2337bb8bfc60"
+        }
+      ],
+      "row_count": 13,
+      "truncated": false
+    },
+    "database": {
+      "query": {
+        "id": "Q1",
+        "file": "Q1_causal_chain.sql",
+        "title": "Causal chain for outlier detection",
+        "description": "Trace interactions and decisions that led to an outlier-detection task.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "execution",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "scope": {
+        "type": "database",
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "columns": [
+        "root_task_exec_id",
+        "causal_depth_from_target",
+        "interaction_id",
+        "interaction_type",
+        "timestamp",
+        "source_participant",
+        "target_participant",
+        "related_task",
+        "related_task_exec_id",
+        "based_on_intention_id",
+        "intention_goal",
+        "caused_by_interaction_id"
+      ],
+      "rows": [
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 12,
+          "interaction_id": "f84798b6-d4b8-4990-b24c-6df0cba93538",
+          "interaction_type": "message",
+          "timestamp": "2026-12-04T12:53:01.638119Z",
+          "source_participant": "Workflow User",
+          "target_participant": "orchestrator_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": null
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 11,
+          "interaction_id": "9225c731-034b-4cf3-8de2-6b52fb804490",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:01.641140Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "f84798b6-d4b8-4990-b24c-6df0cba93538"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 10,
+          "interaction_id": "6ef8f975-d708-4796-806f-3f039c9b2c75",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:53:03.196126Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "think",
+          "related_task": "run_think",
+          "related_task_exec_id": "5a4d3339-33ee-4c8b-b78c-8776056225c9",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "9225c731-034b-4cf3-8de2-6b52fb804490"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 9,
+          "interaction_id": "15d75a0b-c8e6-47c8-933c-7d65d3440fc5",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:03.200643Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": "bfe4af25-dac1-542d-8c2b-c504414de965",
+          "intention_goal": "Plan: Execute the AQ-Health ETL workflow in six stages using the handoff tools. Stage order: 1) ingestion_agent to extract and normalize raw data; 2) integration_agent to resolve stations, assign districts, and merge weather/health feeds; 3) cleaning_agent to deduplicate, detect faulty readings, and resample/impute hourly data; 4) analytics_agent to aggregate districts, compute AQI, build analysis table, and estimate health effects; 5) delivery_agent to run quality checks and persist final outputs to the warehouse. Use the provided JSON envelope, preserving the run_id and artifact references throughout. Call each agent sequentially, passing the same envelope (with updated artifacts) to maintain continuity.",
+          "caused_by_interaction_id": "6ef8f975-d708-4796-806f-3f039c9b2c75"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 8,
+          "interaction_id": "86e33554-5447-4c51-8165-3ee29362a684",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:04.096382Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "ingestion_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "15d75a0b-c8e6-47c8-933c-7d65d3440fc5"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 7,
+          "interaction_id": "01b69f0d-9e2a-4603-aaf1-991755adc93c",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:33.792948Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "86e33554-5447-4c51-8165-3ee29362a684"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 6,
+          "interaction_id": "763815cb-cb88-4259-aab8-4fae6b868688",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:34.444583Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "integration_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "01b69f0d-9e2a-4603-aaf1-991755adc93c"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 5,
+          "interaction_id": "9b8aa191-e2aa-4e34-9de4-46ccd4b41b27",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:50.772976Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "763815cb-cb88-4259-aab8-4fae6b868688"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 4,
+          "interaction_id": "c77773f9-88e8-40aa-9902-3c963d1ec56a",
+          "interaction_type": "delegation",
+          "timestamp": "2026-12-04T12:53:51.805316Z",
+          "source_participant": "orchestrator_agent",
+          "target_participant": "cleaning_agent",
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "9b8aa191-e2aa-4e34-9de4-46ccd4b41b27"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 3,
+          "interaction_id": "3fdf9d90-0617-4826-aee0-a13f982c7366",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:53:51.813478Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "c77773f9-88e8-40aa-9902-3c963d1ec56a"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 2,
+          "interaction_id": "c83df30b-b213-41c9-afb4-7a6ffa9d9a38",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:53:53.405603Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": "deduplicate__exact_key",
+          "related_task": "run_deduplicate__exact_key",
+          "related_task_exec_id": "6b2a29ea-2533-40d6-982a-2b3563f1277a",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "3fdf9d90-0617-4826-aee0-a13f982c7366"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 1,
+          "interaction_id": "5f9a502f-15ef-4585-a6b0-2337bb8bfc60",
+          "interaction_type": "model_invocation",
+          "timestamp": "2026-12-04T12:54:00.154606Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": null,
+          "related_task": null,
+          "related_task_exec_id": null,
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "c83df30b-b213-41c9-afb4-7a6ffa9d9a38"
+        },
+        {
+          "root_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "causal_depth_from_target": 0,
+          "interaction_id": "11fa19b3-5e74-47b6-939b-ffa6a8c636c6",
+          "interaction_type": "tool_invocation",
+          "timestamp": "2026-12-04T12:54:01.268411Z",
+          "source_participant": "cleaning_agent",
+          "target_participant": "detect_outliers__iqr_per_station",
+          "related_task": "run_detect_outliers__iqr_per_station",
+          "related_task_exec_id": "3312e26d-97e4-4d5c-b234-24aee9ff8fcd",
+          "based_on_intention_id": null,
+          "intention_goal": null,
+          "caused_by_interaction_id": "5f9a502f-15ef-4585-a6b0-2337bb8bfc60"
+        }
+      ],
+      "row_count": 13,
+      "truncated": false
+    }
+  },
+  "Q2": {
+    "execution": {
+      "query": {
+        "id": "Q2",
+        "file": "Q2_tool_selection.sql",
+        "title": "Tool availability and selection",
+        "description": "Compare declared implementations with observed selections and outcomes.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "execution",
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "owner_agent",
+        "activity",
+        "implementation",
+        "available_implementations",
+        "total_finished_workflows",
+        "selected_workflows",
+        "selection_rate",
+        "selected_task_executions",
+        "completed_task_executions",
+        "failed_task_executions",
+        "mean_task_wall_ms"
+      ],
+      "rows": [
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__pooled_mean_pandas",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2441.509
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__pooled_mean_duckdb",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__station_balanced_mean",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "assign_districts",
+          "implementation": "assign_districts__point_in_polygon",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 24.066
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "assign_districts",
+          "implementation": "assign_districts__nearest_centroid",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "build_analysis_table",
+          "implementation": "build_analysis_table__pandas_calendar_lags",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 286.938
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "build_analysis_table",
+          "implementation": "build_analysis_table__duckdb_window_lags",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "compute_aqi",
+          "implementation": "compute_aqi__us_epa_2024",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 218.154
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "compute_aqi",
+          "implementation": "compute_aqi__br_conama_491",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__exact_key",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6741.076
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__time_value_window",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__time_window",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__iqr_per_station",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 5049.866
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__global_zscore",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__hampel_rolling",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__isolation_forest",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__spatial_consensus",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "estimate_effect",
+          "implementation": "estimate_effect__poisson_glm",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 71.772
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "estimate_effect",
+          "implementation": "estimate_effect__ols_log_linear",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_reference",
+          "implementation": "extract_reference__pandas_readers",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 548.306
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_reference",
+          "implementation": "extract_reference__duckdb_readers",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__duckdb_csv",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2402.158
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__pandas_csv",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__stdlib_csv_stream",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__duckdb_read_json",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2112.188
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__json_normalize",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__stream_flatten",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "harmonize_schema",
+          "implementation": "harmonize_schema__curated_mapping",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 4316.106
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "harmonize_schema",
+          "implementation": "harmonize_schema__similarity_mapping",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__normalized_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 527.608
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__exact_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__fuzzy_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__inverse_distance_weighting",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2311.126
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__city_mean",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__nearest_station",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__parquet_files",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 581.587
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__duckdb_warehouse",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__sqlite_warehouse",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__metadata_timezone",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6130.076
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__assume_utc",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__diurnal_alignment",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__metadata_declared",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6257.296
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__changelog_aware",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__magnitude_inference",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "quality_gate",
+          "implementation": "quality_gate__statistical_checks",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 42.975
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "quality_gate",
+          "implementation": "quality_gate__rule_based_checks",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__linear_interpolation",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6131.777
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__forward_fill",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__no_imputation",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__seasonal_profile",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__fuzzy_name_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6108.808
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__name_and_geo_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__normalized_key_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        }
+      ],
+      "row_count": 53,
+      "truncated": false
+    },
+    "workflow": {
+      "query": {
+        "id": "Q2",
+        "file": "Q2_tool_selection.sql",
+        "title": "Tool availability and selection",
+        "description": "Compare declared implementations with observed selections and outcomes.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "workflow",
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "owner_agent",
+        "activity",
+        "implementation",
+        "available_implementations",
+        "total_finished_workflows",
+        "selected_workflows",
+        "selection_rate",
+        "selected_task_executions",
+        "completed_task_executions",
+        "failed_task_executions",
+        "mean_task_wall_ms"
+      ],
+      "rows": [
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__pooled_mean_pandas",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2441.509
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__pooled_mean_duckdb",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__station_balanced_mean",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "assign_districts",
+          "implementation": "assign_districts__point_in_polygon",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 24.066
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "assign_districts",
+          "implementation": "assign_districts__nearest_centroid",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "build_analysis_table",
+          "implementation": "build_analysis_table__pandas_calendar_lags",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 286.938
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "build_analysis_table",
+          "implementation": "build_analysis_table__duckdb_window_lags",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "compute_aqi",
+          "implementation": "compute_aqi__us_epa_2024",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 218.154
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "compute_aqi",
+          "implementation": "compute_aqi__br_conama_491",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__exact_key",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6741.076
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__time_value_window",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__time_window",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__iqr_per_station",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 5049.866
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__global_zscore",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__hampel_rolling",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__isolation_forest",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__spatial_consensus",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "estimate_effect",
+          "implementation": "estimate_effect__poisson_glm",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 71.772
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "estimate_effect",
+          "implementation": "estimate_effect__ols_log_linear",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_reference",
+          "implementation": "extract_reference__pandas_readers",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 548.306
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_reference",
+          "implementation": "extract_reference__duckdb_readers",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__duckdb_csv",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2402.158
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__pandas_csv",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__stdlib_csv_stream",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__duckdb_read_json",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2112.188
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__json_normalize",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__stream_flatten",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "harmonize_schema",
+          "implementation": "harmonize_schema__curated_mapping",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 4316.106
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "harmonize_schema",
+          "implementation": "harmonize_schema__similarity_mapping",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__normalized_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 527.608
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__exact_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__fuzzy_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__inverse_distance_weighting",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2311.126
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__city_mean",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__nearest_station",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__parquet_files",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 581.587
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__duckdb_warehouse",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__sqlite_warehouse",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__metadata_timezone",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6130.076
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__assume_utc",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__diurnal_alignment",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__metadata_declared",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6257.296
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__changelog_aware",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__magnitude_inference",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "quality_gate",
+          "implementation": "quality_gate__statistical_checks",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 42.975
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "quality_gate",
+          "implementation": "quality_gate__rule_based_checks",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__linear_interpolation",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6131.777
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__forward_fill",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__no_imputation",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__seasonal_profile",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__fuzzy_name_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6108.808
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__name_and_geo_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__normalized_key_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        }
+      ],
+      "row_count": 53,
+      "truncated": false
+    },
+    "database": {
+      "query": {
+        "id": "Q2",
+        "file": "Q2_tool_selection.sql",
+        "title": "Tool availability and selection",
+        "description": "Compare declared implementations with observed selections and outcomes.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "scope": {
+        "type": "database",
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "columns": [
+        "owner_agent",
+        "activity",
+        "implementation",
+        "available_implementations",
+        "total_finished_workflows",
+        "selected_workflows",
+        "selection_rate",
+        "selected_task_executions",
+        "completed_task_executions",
+        "failed_task_executions",
+        "mean_task_wall_ms"
+      ],
+      "rows": [
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__pooled_mean_pandas",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2441.509
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__pooled_mean_duckdb",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "aggregate_daily_district",
+          "implementation": "aggregate_daily_district__station_balanced_mean",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "assign_districts",
+          "implementation": "assign_districts__point_in_polygon",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 24.066
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "assign_districts",
+          "implementation": "assign_districts__nearest_centroid",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "build_analysis_table",
+          "implementation": "build_analysis_table__pandas_calendar_lags",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 286.938
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "build_analysis_table",
+          "implementation": "build_analysis_table__duckdb_window_lags",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "compute_aqi",
+          "implementation": "compute_aqi__us_epa_2024",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 218.154
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "compute_aqi",
+          "implementation": "compute_aqi__br_conama_491",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__exact_key",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6741.076
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__time_value_window",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "deduplicate",
+          "implementation": "deduplicate__time_window",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__iqr_per_station",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 5049.866
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__global_zscore",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__hampel_rolling",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__isolation_forest",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "detect_outliers",
+          "implementation": "detect_outliers__spatial_consensus",
+          "available_implementations": 5,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "estimate_effect",
+          "implementation": "estimate_effect__poisson_glm",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 71.772
+        },
+        {
+          "owner_agent": "analytics_agent",
+          "activity": "estimate_effect",
+          "implementation": "estimate_effect__ols_log_linear",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_reference",
+          "implementation": "extract_reference__pandas_readers",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 548.306
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_reference",
+          "implementation": "extract_reference__duckdb_readers",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__duckdb_csv",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2402.158
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__pandas_csv",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_a",
+          "implementation": "extract_vendor_a__stdlib_csv_stream",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__duckdb_read_json",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2112.188
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__json_normalize",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "extract_vendor_b",
+          "implementation": "extract_vendor_b__stream_flatten",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "harmonize_schema",
+          "implementation": "harmonize_schema__curated_mapping",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 4316.106
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "harmonize_schema",
+          "implementation": "harmonize_schema__similarity_mapping",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__normalized_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 527.608
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__exact_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_health",
+          "implementation": "integrate_health__fuzzy_name_join",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__inverse_distance_weighting",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 2311.126
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__city_mean",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "integrate_weather",
+          "implementation": "integrate_weather__nearest_station",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__parquet_files",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 581.587
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__duckdb_warehouse",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "load_outputs",
+          "implementation": "load_outputs__sqlite_warehouse",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__metadata_timezone",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6130.076
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__assume_utc",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_timestamps",
+          "implementation": "normalize_timestamps__diurnal_alignment",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__metadata_declared",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6257.296
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__changelog_aware",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "ingestion_agent",
+          "activity": "normalize_units",
+          "implementation": "normalize_units__magnitude_inference",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "quality_gate",
+          "implementation": "quality_gate__statistical_checks",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 42.975
+        },
+        {
+          "owner_agent": "delivery_agent",
+          "activity": "quality_gate",
+          "implementation": "quality_gate__rule_based_checks",
+          "available_implementations": 2,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__linear_interpolation",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6131.777
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__forward_fill",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__no_imputation",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "cleaning_agent",
+          "activity": "resample_and_impute",
+          "implementation": "resample_and_impute__seasonal_profile",
+          "available_implementations": 4,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__fuzzy_name_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 1,
+          "selection_rate": 1.0,
+          "selected_task_executions": 1,
+          "completed_task_executions": 1,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": 6108.808
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__name_and_geo_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        },
+        {
+          "owner_agent": "integration_agent",
+          "activity": "resolve_stations",
+          "implementation": "resolve_stations__normalized_key_match",
+          "available_implementations": 3,
+          "total_finished_workflows": 1,
+          "selected_workflows": 0,
+          "selection_rate": 0.0,
+          "selected_task_executions": 0,
+          "completed_task_executions": 0,
+          "failed_task_executions": 0,
+          "mean_task_wall_ms": null
+        }
+      ],
+      "row_count": 53,
+      "truncated": false
+    }
+  },
+  "Q3": {
+    "execution": {
+      "query": {
+        "id": "Q3",
+        "file": "Q3_escalation_alternatives.sql",
+        "title": "Escalation chain and alternatives",
+        "description": "Find supervisor paths and alternative capabilities for failed tasks.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "failed_task_exec_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd",
+        "failed_task_exec_id": null
+      },
+      "scope": {
+        "type": "execution",
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "workflow_exec_id",
+        "failed_task_exec_id",
+        "activity",
+        "failed_implementation",
+        "escalation_depth",
+        "escalation_agent",
+        "supervisor_agent",
+        "alternative_implementation",
+        "is_failed_implementation",
+        "failed_status"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "truncated": false
+    },
+    "workflow": {
+      "query": {
+        "id": "Q3",
+        "file": "Q3_escalation_alternatives.sql",
+        "title": "Escalation chain and alternatives",
+        "description": "Find supervisor paths and alternative capabilities for failed tasks.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "failed_task_exec_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd",
+        "failed_task_exec_id": null
+      },
+      "scope": {
+        "type": "workflow",
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "workflow_exec_id",
+        "failed_task_exec_id",
+        "activity",
+        "failed_implementation",
+        "escalation_depth",
+        "escalation_agent",
+        "supervisor_agent",
+        "alternative_implementation",
+        "is_failed_implementation",
+        "failed_status"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "truncated": false
+    },
+    "database": {
+      "query": {
+        "id": "Q3",
+        "file": "Q3_escalation_alternatives.sql",
+        "title": "Escalation chain and alternatives",
+        "description": "Find supervisor paths and alternative capabilities for failed tasks.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "failed_task_exec_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": null,
+        "failed_task_exec_id": null
+      },
+      "scope": {
+        "type": "database",
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "columns": [
+        "workflow_exec_id",
+        "failed_task_exec_id",
+        "activity",
+        "failed_implementation",
+        "escalation_depth",
+        "escalation_agent",
+        "supervisor_agent",
+        "alternative_implementation",
+        "is_failed_implementation",
+        "failed_status"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "truncated": false
+    }
+  },
+  "Q4": {
+    "execution": {
+      "query": {
+        "id": "Q4",
+        "file": "Q4_effect_lineage.sql",
+        "title": "Lineage of the effect estimate",
+        "description": "Trace upstream tasks, relations and attributes that feed the effect estimate.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "execution",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "execution",
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "effect_task_exec_id",
+        "effect_task_name",
+        "workflow_exec_id",
+        "upstream_task_exec_id",
+        "upstream_task",
+        "upstream_status",
+        "direct_input_to_effect",
+        "direct_relations",
+        "direct_attributes"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "truncated": false
+    },
+    "workflow": {
+      "query": {
+        "id": "Q4",
+        "file": "Q4_effect_lineage.sql",
+        "title": "Lineage of the effect estimate",
+        "description": "Trace upstream tasks, relations and attributes that feed the effect estimate.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "execution",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "workflow",
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "effect_task_exec_id",
+        "effect_task_name",
+        "workflow_exec_id",
+        "upstream_task_exec_id",
+        "upstream_task",
+        "upstream_status",
+        "direct_input_to_effect",
+        "direct_relations",
+        "direct_attributes"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "truncated": false
+    },
+    "database": {
+      "query": {
+        "id": "Q4",
+        "file": "Q4_effect_lineage.sql",
+        "title": "Lineage of the effect estimate",
+        "description": "Trace upstream tasks, relations and attributes that feed the effect estimate.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "execution",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "scope": {
+        "type": "database",
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "columns": [
+        "effect_task_exec_id",
+        "effect_task_name",
+        "workflow_exec_id",
+        "upstream_task_exec_id",
+        "upstream_task",
+        "upstream_status",
+        "direct_input_to_effect",
+        "direct_relations",
+        "direct_attributes"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "truncated": false
+    }
+  },
+  "Q5": {
+    "execution": {
+      "query": {
+        "id": "Q5",
+        "file": "Q5_llm_metrics.sql",
+        "title": "LLM tokens and latency by agent",
+        "description": "Report direct and subordinate token use and model-call latency.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "execution",
+        "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "agent",
+        "workflow_exec_id",
+        "direct_prompt_tokens",
+        "direct_completion_tokens",
+        "direct_total_tokens",
+        "subtree_prompt_tokens",
+        "subtree_completion_tokens",
+        "subtree_total_tokens",
+        "subtree_llm_calls",
+        "subtree_mean_latency_ms"
+      ],
+      "rows": [
+        {
+          "agent": "analytics_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 14059,
+          "direct_completion_tokens": 1371,
+          "direct_total_tokens": 15430,
+          "subtree_prompt_tokens": 14059,
+          "subtree_completion_tokens": 1371,
+          "subtree_total_tokens": 15430,
+          "subtree_llm_calls": 5,
+          "subtree_mean_latency_ms": 1048.2
+        },
+        {
+          "agent": "cleaning_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 11491,
+          "direct_completion_tokens": 981,
+          "direct_total_tokens": 12472,
+          "subtree_prompt_tokens": 11491,
+          "subtree_completion_tokens": 981,
+          "subtree_total_tokens": 12472,
+          "subtree_llm_calls": 4,
+          "subtree_mean_latency_ms": 1145.25
+        },
+        {
+          "agent": "delivery_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 6154,
+          "direct_completion_tokens": 844,
+          "direct_total_tokens": 6998,
+          "subtree_prompt_tokens": 6154,
+          "subtree_completion_tokens": 844,
+          "subtree_total_tokens": 6998,
+          "subtree_llm_calls": 3,
+          "subtree_mean_latency_ms": 1081.333
+        },
+        {
+          "agent": "ingestion_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 22424,
+          "direct_completion_tokens": 1492,
+          "direct_total_tokens": 23916,
+          "subtree_prompt_tokens": 22424,
+          "subtree_completion_tokens": 1492,
+          "subtree_total_tokens": 23916,
+          "subtree_llm_calls": 7,
+          "subtree_mean_latency_ms": 1133.143
+        },
+        {
+          "agent": "integration_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 13364,
+          "direct_completion_tokens": 1615,
+          "direct_total_tokens": 14979,
+          "subtree_prompt_tokens": 13364,
+          "subtree_completion_tokens": 1615,
+          "subtree_total_tokens": 14979,
+          "subtree_llm_calls": 5,
+          "subtree_mean_latency_ms": 1470.8
+        },
+        {
+          "agent": "orchestrator_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 9447,
+          "direct_completion_tokens": 1972,
+          "direct_total_tokens": 11419,
+          "subtree_prompt_tokens": 76939,
+          "subtree_completion_tokens": 8275,
+          "subtree_total_tokens": 85214,
+          "subtree_llm_calls": 31,
+          "subtree_mean_latency_ms": 1145.903
+        }
+      ],
+      "row_count": 6,
+      "truncated": false
+    },
+    "workflow": {
+      "query": {
+        "id": "Q5",
+        "file": "Q5_llm_metrics.sql",
+        "title": "LLM tokens and latency by agent",
+        "description": "Report direct and subordinate token use and model-call latency.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "scope": {
+        "type": "workflow",
+        "workflow_exec_id": null,
+        "workflow_id": "c23c263f-b156-5162-824b-00ee1de163bd"
+      },
+      "columns": [
+        "agent",
+        "workflow_exec_id",
+        "direct_prompt_tokens",
+        "direct_completion_tokens",
+        "direct_total_tokens",
+        "subtree_prompt_tokens",
+        "subtree_completion_tokens",
+        "subtree_total_tokens",
+        "subtree_llm_calls",
+        "subtree_mean_latency_ms"
+      ],
+      "rows": [
+        {
+          "agent": "analytics_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 14059,
+          "direct_completion_tokens": 1371,
+          "direct_total_tokens": 15430,
+          "subtree_prompt_tokens": 14059,
+          "subtree_completion_tokens": 1371,
+          "subtree_total_tokens": 15430,
+          "subtree_llm_calls": 5,
+          "subtree_mean_latency_ms": 1048.2
+        },
+        {
+          "agent": "cleaning_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 11491,
+          "direct_completion_tokens": 981,
+          "direct_total_tokens": 12472,
+          "subtree_prompt_tokens": 11491,
+          "subtree_completion_tokens": 981,
+          "subtree_total_tokens": 12472,
+          "subtree_llm_calls": 4,
+          "subtree_mean_latency_ms": 1145.25
+        },
+        {
+          "agent": "delivery_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 6154,
+          "direct_completion_tokens": 844,
+          "direct_total_tokens": 6998,
+          "subtree_prompt_tokens": 6154,
+          "subtree_completion_tokens": 844,
+          "subtree_total_tokens": 6998,
+          "subtree_llm_calls": 3,
+          "subtree_mean_latency_ms": 1081.333
+        },
+        {
+          "agent": "ingestion_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 22424,
+          "direct_completion_tokens": 1492,
+          "direct_total_tokens": 23916,
+          "subtree_prompt_tokens": 22424,
+          "subtree_completion_tokens": 1492,
+          "subtree_total_tokens": 23916,
+          "subtree_llm_calls": 7,
+          "subtree_mean_latency_ms": 1133.143
+        },
+        {
+          "agent": "integration_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 13364,
+          "direct_completion_tokens": 1615,
+          "direct_total_tokens": 14979,
+          "subtree_prompt_tokens": 13364,
+          "subtree_completion_tokens": 1615,
+          "subtree_total_tokens": 14979,
+          "subtree_llm_calls": 5,
+          "subtree_mean_latency_ms": 1470.8
+        },
+        {
+          "agent": "orchestrator_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 9447,
+          "direct_completion_tokens": 1972,
+          "direct_total_tokens": 11419,
+          "subtree_prompt_tokens": 76939,
+          "subtree_completion_tokens": 8275,
+          "subtree_total_tokens": 85214,
+          "subtree_llm_calls": 31,
+          "subtree_mean_latency_ms": 1145.903
+        }
+      ],
+      "row_count": 6,
+      "truncated": false
+    },
+    "database": {
+      "query": {
+        "id": "Q5",
+        "file": "Q5_llm_metrics.sql",
+        "title": "LLM tokens and latency by agent",
+        "description": "Report direct and subordinate token use and model-call latency.",
+        "parameters": [
+          {
+            "name": "workflow_exec_id",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "workflow_id",
+            "required": false,
+            "default": null
+          }
+        ],
+        "scope": {
+          "default": "workflow",
+          "allowed": [
+            "execution",
+            "workflow",
+            "database"
+          ]
+        }
+      },
+      "parameters": {
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "scope": {
+        "type": "database",
+        "workflow_exec_id": null,
+        "workflow_id": null
+      },
+      "columns": [
+        "agent",
+        "workflow_exec_id",
+        "direct_prompt_tokens",
+        "direct_completion_tokens",
+        "direct_total_tokens",
+        "subtree_prompt_tokens",
+        "subtree_completion_tokens",
+        "subtree_total_tokens",
+        "subtree_llm_calls",
+        "subtree_mean_latency_ms"
+      ],
+      "rows": [
+        {
+          "agent": "analytics_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 14059,
+          "direct_completion_tokens": 1371,
+          "direct_total_tokens": 15430,
+          "subtree_prompt_tokens": 14059,
+          "subtree_completion_tokens": 1371,
+          "subtree_total_tokens": 15430,
+          "subtree_llm_calls": 5,
+          "subtree_mean_latency_ms": 1048.2
+        },
+        {
+          "agent": "cleaning_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 11491,
+          "direct_completion_tokens": 981,
+          "direct_total_tokens": 12472,
+          "subtree_prompt_tokens": 11491,
+          "subtree_completion_tokens": 981,
+          "subtree_total_tokens": 12472,
+          "subtree_llm_calls": 4,
+          "subtree_mean_latency_ms": 1145.25
+        },
+        {
+          "agent": "delivery_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 6154,
+          "direct_completion_tokens": 844,
+          "direct_total_tokens": 6998,
+          "subtree_prompt_tokens": 6154,
+          "subtree_completion_tokens": 844,
+          "subtree_total_tokens": 6998,
+          "subtree_llm_calls": 3,
+          "subtree_mean_latency_ms": 1081.333
+        },
+        {
+          "agent": "ingestion_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 22424,
+          "direct_completion_tokens": 1492,
+          "direct_total_tokens": 23916,
+          "subtree_prompt_tokens": 22424,
+          "subtree_completion_tokens": 1492,
+          "subtree_total_tokens": 23916,
+          "subtree_llm_calls": 7,
+          "subtree_mean_latency_ms": 1133.143
+        },
+        {
+          "agent": "integration_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 13364,
+          "direct_completion_tokens": 1615,
+          "direct_total_tokens": 14979,
+          "subtree_prompt_tokens": 13364,
+          "subtree_completion_tokens": 1615,
+          "subtree_total_tokens": 14979,
+          "subtree_llm_calls": 5,
+          "subtree_mean_latency_ms": 1470.8
+        },
+        {
+          "agent": "orchestrator_agent",
+          "workflow_exec_id": "60f9d6f1-eb32-55f8-b25e-c0e171780cce",
+          "direct_prompt_tokens": 9447,
+          "direct_completion_tokens": 1972,
+          "direct_total_tokens": 11419,
+          "subtree_prompt_tokens": 76939,
+          "subtree_completion_tokens": 8275,
+          "subtree_total_tokens": 85214,
+          "subtree_llm_calls": 31,
+          "subtree_mean_latency_ms": 1145.903
+        }
+      ],
+      "row_count": 6,
+      "truncated": false
+    }
+  }
+}
