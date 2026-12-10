@@ -1,0 +1,79 @@
+{
+  "name": "AQ-Health ETL provenance queries",
+  "version": 2,
+  "read_only": true,
+  "default_row_limit": 1000,
+  "queries": [
+    {
+      "id": "Q1",
+      "file": "Q1_causal_chain.sql",
+      "title": "Causal chain for outlier detection",
+      "description": "Trace interactions and decisions that led to an outlier-detection task.",
+      "scope": {
+        "default": "execution",
+        "allowed": ["execution", "workflow", "database"]
+      },
+      "parameters": [
+        {"name": "workflow_exec_id", "required": false, "default": null},
+        {"name": "workflow_id", "required": false, "default": null}
+      ]
+    },
+    {
+      "id": "Q2",
+      "file": "Q2_tool_selection.sql",
+      "title": "Tool availability and selection",
+      "description": "Compare declared implementations with observed selections and outcomes.",
+      "scope": {
+        "default": "workflow",
+        "allowed": ["execution", "workflow", "database"]
+      },
+      "parameters": [
+        {"name": "workflow_exec_id", "required": false, "default": null},
+        {"name": "workflow_id", "required": false, "default": null}
+      ]
+    },
+    {
+      "id": "Q3",
+      "file": "Q3_escalation_alternatives.sql",
+      "title": "Escalation chain and alternatives",
+      "description": "Find supervisor paths and alternative capabilities for failed tasks.",
+      "scope": {
+        "default": "workflow",
+        "allowed": ["execution", "workflow", "database"]
+      },
+      "parameters": [
+        {"name": "workflow_exec_id", "required": false, "default": null},
+        {"name": "workflow_id", "required": false, "default": null},
+        {"name": "failed_task_exec_id", "required": false, "default": null}
+      ]
+    },
+    {
+      "id": "Q4",
+      "file": "Q4_effect_lineage.sql",
+      "title": "Lineage of the effect estimate",
+      "description": "Trace upstream tasks, relations and attributes that feed the effect estimate.",
+      "scope": {
+        "default": "execution",
+        "allowed": ["execution", "workflow", "database"]
+      },
+      "parameters": [
+        {"name": "workflow_exec_id", "required": false, "default": null},
+        {"name": "workflow_id", "required": false, "default": null}
+      ]
+    },
+    {
+      "id": "Q5",
+      "file": "Q5_llm_metrics.sql",
+      "title": "LLM tokens and latency by agent",
+      "description": "Report direct and subordinate token use and model-call latency.",
+      "scope": {
+        "default": "workflow",
+        "allowed": ["execution", "workflow", "database"]
+      },
+      "parameters": [
+        {"name": "workflow_exec_id", "required": false, "default": null},
+        {"name": "workflow_id", "required": false, "default": null}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "default": {
+    "title": "AQ-Health ETL workflow",
+    "description": "An adaptive multi-agent ETL workflow that studies the relationship between air pollution and hospital admissions.",
+    "highlights": [
+      "One coordinator and five specialist agents",
+      "19 logical activities and 53 interchangeable implementations",
+      "Interaction-centric provenance captured in Anchor"
+    ],
+    "query_ids": ["Q1", "Q2", "Q3", "Q4", "Q5"],
+    "notes": [
+      "The query panel is read-only and uses the registered SQL query pack."
+    ]
+  }
+}
