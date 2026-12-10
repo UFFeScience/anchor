@@ -3,6 +3,57 @@ let currentElements = [];
 let currentPayload;
 let currentView = "interaction";
 let provRelationFilter = "all";
+let queryCatalog = { queries: [] };
+let currentProfile;
+let queryOpen = false;
+let screenMode = "visualization";
+const STATIC_DEMO = globalThis.ANCHOR_STATIC_DEMO === true;
+const STATIC_DATA_ROOT = globalThis.ANCHOR_STATIC_DATA_ROOT || "./data";
+
+function staticResponse(payload, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    async json() { return payload; },
+    async text() { return typeof payload === "string" ? payload : JSON.stringify(payload); },
+  };
+}
+
+async function staticFetch(path, options = {}) {
+  const url = new URL(path, document.baseURI);
+  const pathname = url.pathname;
+  const method = String(options.method || "GET").toUpperCase();
+  const readData = (name) => fetch(`${STATIC_DATA_ROOT}/${name}`);
+  if (method === "GET" && pathname.endsWith("/api/workflows")) {
+    return readData("workflows.json");
+  }
+  if (method === "GET" && pathname.endsWith("/api/query-catalog")) {
+    return readData("query-catalog.json");
+  }
+  const graphMatch = pathname.match(/\/api\/workflows\/([^/]+)\/graph$/);
+  if (method === "GET" && graphMatch) {
+    return readData(`graphs/${encodeURIComponent(decodeURIComponent(graphMatch[1]))}.json`);
+  }
+  const profileMatch = pathname.match(/\/api\/workflows\/([^/]+)\/profile$/);
+  if (method === "GET" && profileMatch) {
+    return readData(`profiles/${encodeURIComponent(decodeURIComponent(profileMatch[1]))}.json`);
+  }
+  const queryMatch = pathname.match(/\/api\/queries\/([^/]+)$/);
+  if (method === "POST" && queryMatch) {
+    const body = options.body ? JSON.parse(options.body) : {};
+    const scope = body.scope || "execution";
+    const resultsResponse = await readData("query-results.json");
+    if (!resultsResponse.ok) return resultsResponse;
+    const results = await resultsResponse.json();
+    const payload = results?.[decodeURIComponent(queryMatch[1])]?.[scope];
+    return payload ? staticResponse(payload) : staticResponse({ detail: `No static result for ${queryMatch[1]} (${scope}).` }, 404);
+  }
+  return staticResponse({ detail: `Static demo does not expose ${method} ${pathname}.` }, 404);
+}
+
+function apiFetch(path, options = {}) {
+  return STATIC_DEMO ? staticFetch(path, options) : fetch(path, options);
+}
 
 const colors = {
   workflow: "#c89d55",
@@ -175,8 +226,9 @@ function updateLegend() {
   if (heading) heading.textContent = currentView === "prov" ? "W3C PROV" : "Model";
   [document.getElementById("prov-filter-label"), document.getElementById("prov-relation-filter")].forEach((element) => {
     if (!element) return;
-    element.hidden = currentView !== "prov";
-    element.classList.toggle("is-hidden", currentView !== "prov");
+    const hidden = currentView !== "prov" || screenMode !== "visualization";
+    element.hidden = hidden;
+    element.classList.toggle("is-hidden", hidden);
   });
 }
 
@@ -375,8 +427,264 @@ function participantColor(type) {
   return "#7897bb";
 }
 
+function selectedQueryEntry() {
+  const queryId = document.getElementById("query-select")?.value;
+  return queryCatalog.queries.find((query) => query.id === queryId);
+}
+
+const queryScopeLabels = {
+  execution: "This execution",
+  workflow: "All executions of this workflow",
+  database: "Entire provenance database",
+};
+
+function queryScopeInfo(entry) {
+  const raw = entry?.scope;
+  if (raw && typeof raw === "object") {
+    return {
+      default: raw.default || "execution",
+      allowed: raw.allowed || [raw.default || "execution"],
+    };
+  }
+  if (raw === "workflow-or-experiment") return { default: "workflow", allowed: ["execution", "workflow", "database"] };
+  return { default: "execution", allowed: ["execution", "workflow", "database"] };
+}
+
+function setQueryStatus(message, isError = false) {
+  const status = document.getElementById("query-status");
+  status.textContent = message || "";
+  status.classList.toggle("error", isError);
+}
+
+function renderWorkflowProfile(profile) {
+  currentProfile = profile;
+  const panel = document.getElementById("workflow-profile");
+  const title = document.getElementById("profile-title");
+  const description = document.getElementById("profile-description");
+  const highlights = document.getElementById("profile-highlights");
+  const links = document.getElementById("profile-links");
+  const context = document.getElementById("query-context-label");
+  if (!profile) {
+    panel.classList.add("is-hidden");
+    context.textContent = "Select a workflow to explore its provenance.";
+    return;
+  }
+  panel.classList.remove("is-hidden");
+  title.textContent = profile.title || `Run ${String(profile.workflow_exec_id || "").slice(0, 8)}`;
+  description.textContent = profile.description || profile.goal || "";
+  highlights.innerHTML = "";
+  (profile.highlights || []).forEach((highlight) => {
+    const item = document.createElement("li");
+    item.textContent = String(highlight);
+    highlights.appendChild(item);
+  });
+  links.innerHTML = "";
+  Object.entries(profile.links || {}).forEach(([label, href]) => {
+    if (!/^https?:\/\//i.test(String(href))) return;
+    const link = document.createElement("a");
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.textContent = label;
+    links.appendChild(link);
+  });
+  const runId = profile.workflow_exec_id ? String(profile.workflow_exec_id).slice(0, 8) : "selected";
+  context.textContent = `Execution context · Run ${runId} · ${profile.status || "status unavailable"}`;
+}
+
+function renderQueryParameters(entry) {
+  const container = document.getElementById("query-parameters");
+  container.innerHTML = "";
+  (entry?.parameters || []).forEach((parameter) => {
+    const name = parameter.name;
+    if (!name) return;
+    // These two parameters are controlled by the query-level scope selector,
+    // rather than exposed as raw identifiers to the user.
+    if (["workflow_exec_id", "workflow_id"].includes(name)) return;
+    const wrapper = document.createElement("div");
+    wrapper.className = "query-parameter";
+    const label = document.createElement("label");
+    label.textContent = name === "workflow_exec_id" ? "Execution scope" : name;
+    wrapper.appendChild(label);
+    let control;
+    if (name === "failed_task_exec_id") {
+      control = document.createElement("select");
+      const anyOption = document.createElement("option");
+      anyOption.value = "__all__";
+      anyOption.textContent = "All failed tasks";
+      control.appendChild(anyOption);
+      (currentPayload?.nodes || [])
+        .filter((node) => node.data.kind === "task" && node.data.status === "failed")
+        .forEach((node) => {
+          const option = document.createElement("option");
+          option.value = node.data.task_exec_id || node.data.id.replace(/^task:/, "");
+          option.textContent = node.data.label || option.value;
+          control.appendChild(option);
+        });
+    } else {
+      control = document.createElement("input");
+      control.type = "text";
+      control.placeholder = parameter.default ?? "Optional";
+      control.value = parameter.default ?? "";
+    }
+    control.className = "query-parameter-control";
+    control.dataset.parameter = name;
+    wrapper.appendChild(control);
+    container.appendChild(wrapper);
+  });
+}
+
+function currentWorkflowLabel() {
+  const select = document.getElementById("workflow-select");
+  return select.selectedOptions?.[0]?.textContent || "Selected execution";
+}
+
+function renderQueryScope(entry) {
+  const scopeSelect = document.getElementById("query-scope-select");
+  const scopeSummary = document.getElementById("query-scope-summary");
+  const info = queryScopeInfo(entry);
+  scopeSelect.innerHTML = "";
+  info.allowed.forEach((scope) => {
+    const option = document.createElement("option");
+    option.value = scope;
+    option.textContent = queryScopeLabels[scope] || scope;
+    scopeSelect.appendChild(option);
+  });
+  scopeSelect.value = info.default;
+  scopeSelect.disabled = !entry || info.allowed.length < 2;
+  scopeSummary.textContent = entry ? `Default scope · ${queryScopeLabels[info.default] || info.default}` : "";
+}
+
+function renderQueryCatalog() {
+  const select = document.getElementById("query-select");
+  const runButton = document.getElementById("query-run");
+  const allowed = currentProfile?.query_ids;
+  const queries = (queryCatalog.queries || []).filter((query) => !allowed || allowed.includes(query.id));
+  select.innerHTML = "";
+  if (!queries.length) {
+    select.disabled = true;
+    runButton.disabled = true;
+    document.getElementById("query-scope-select").disabled = true;
+    document.getElementById("query-scope-select").innerHTML = "";
+    select.innerHTML = "<option value=\"\">No registered queries</option>";
+    document.getElementById("query-description").textContent = "No query pack is configured for this UI.";
+    document.getElementById("query-scope-summary").textContent = "";
+    document.getElementById("query-parameters").innerHTML = "";
+    return;
+  }
+  queries.forEach((query) => {
+    const option = document.createElement("option");
+    option.value = query.id;
+    option.textContent = `${query.id} · ${query.title}`;
+    select.appendChild(option);
+  });
+  select.disabled = false;
+  runButton.disabled = false;
+  updateSelectedQuery();
+}
+
+function updateSelectedQuery() {
+  const entry = selectedQueryEntry();
+  document.getElementById("query-description").textContent = entry?.description || "";
+  renderQueryScope(entry);
+  renderQueryParameters(entry);
+  setQueryStatus("");
+  document.getElementById("query-result-meta").textContent = "";
+  document.getElementById("query-results").innerHTML = "";
+}
+
+function collectQueryParameters() {
+  const parameters = {};
+  document.querySelectorAll(".query-parameter-control").forEach((control) => {
+    const value = control.value;
+    parameters[control.dataset.parameter] = value === "" || value === "__all__" ? null : value;
+  });
+  return parameters;
+}
+
+function renderQueryResults(payload) {
+  const table = document.getElementById("query-results");
+  table.innerHTML = "";
+  const header = document.createElement("tr");
+  (payload.columns || []).forEach((column) => {
+    const cell = document.createElement("th");
+    cell.textContent = column;
+    header.appendChild(cell);
+  });
+  if (payload.columns?.length) {
+    const thead = document.createElement("thead");
+    thead.appendChild(header);
+    table.appendChild(thead);
+  }
+  const body = document.createElement("tbody");
+  (payload.rows || []).forEach((row) => {
+    const line = document.createElement("tr");
+    (payload.columns || []).forEach((column) => {
+      const cell = document.createElement("td");
+      cell.textContent = formatValue(row[column]);
+      line.appendChild(cell);
+    });
+    body.appendChild(line);
+  });
+  table.appendChild(body);
+  const suffix = payload.truncated ? " · result truncated" : "";
+  const scope = payload.scope?.type ? ` · scope: ${queryScopeLabels[payload.scope.type] || payload.scope.type}` : "";
+  document.getElementById("query-result-meta").textContent = `${payload.row_count || 0} rows${scope}${suffix}`;
+}
+
+async function loadQueryCatalog() {
+  const response = await apiFetch("/api/query-catalog");
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.detail || `Query catalog returned HTTP ${response.status}`);
+  queryCatalog = payload;
+  renderQueryCatalog();
+}
+
+async function loadWorkflowProfile(workflowId) {
+  if (!workflowId) {
+    renderWorkflowProfile(null);
+    return;
+  }
+  const response = await apiFetch(`/api/workflows/${encodeURIComponent(workflowId)}/profile`);
+  if (!response.ok) {
+    renderWorkflowProfile(null);
+    return;
+  }
+  renderWorkflowProfile(await response.json());
+  renderQueryCatalog();
+}
+
+async function runSelectedQuery() {
+  const entry = selectedQueryEntry();
+  if (!entry) return;
+  const button = document.getElementById("query-run");
+  button.disabled = true;
+  setQueryStatus("Running query…");
+  try {
+    const response = await apiFetch(`/api/queries/${encodeURIComponent(entry.id)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scope: document.getElementById("query-scope-select").value,
+        workflow_exec_id: document.getElementById("query-workflow-select").value || null,
+        parameters: collectQueryParameters(),
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.detail || `Query returned HTTP ${response.status}`);
+    renderQueryResults(payload);
+    setQueryStatus("Query completed.");
+  } catch (error) {
+    setQueryStatus(error.message, true);
+    document.getElementById("query-result-meta").textContent = "";
+    document.getElementById("query-results").innerHTML = "";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function loadWorkflows() {
-  const response = await fetch("/api/workflows");
+  const response = await apiFetch("/api/workflows");
   const payload = await response.json();
   if (!response.ok) {
     const detail = payload.detail || `API returned HTTP ${response.status}`;
@@ -386,20 +694,28 @@ async function loadWorkflows() {
   }
   const select = document.getElementById("workflow-select");
   select.innerHTML = "";
+  const querySelect = document.getElementById("query-workflow-select");
+  querySelect.innerHTML = "";
   payload.workflows.forEach((workflow) => {
     const option = document.createElement("option");
     option.value = workflow.workflow_exec_id;
     option.textContent = `${workflow.status} · Run ${workflow.workflow_exec_id.slice(0, 8)}`;
     option.title = workflow.goal || workflow.workflow_exec_id;
     select.appendChild(option);
+    const queryOption = option.cloneNode(true);
+    querySelect.appendChild(queryOption);
   });
-  if (payload.workflows.length) await loadGraph(payload.workflows[0].workflow_exec_id);
+  if (payload.workflows.length) {
+    querySelect.value = payload.workflows[0].workflow_exec_id;
+    await loadGraph(payload.workflows[0].workflow_exec_id);
+    await loadWorkflowProfile(payload.workflows[0].workflow_exec_id);
+  }
   else document.getElementById("status").textContent = "No workflow executions found.";
 }
 
 async function loadGraph(workflowId) {
   document.getElementById("status").textContent = "Loading graph…";
-  const response = await fetch(`/api/workflows/${encodeURIComponent(workflowId)}/graph`);
+  const response = await apiFetch(`/api/workflows/${encodeURIComponent(workflowId)}/graph`);
   if (!response.ok) {
     let message = await response.text();
     try { message = JSON.parse(message).detail || message; } catch (_) { /* keep response text */ }
@@ -409,24 +725,68 @@ async function loadGraph(workflowId) {
   renderGraph(await response.json());
 }
 
-document.getElementById("workflow-select").addEventListener("change", (event) => loadGraph(event.target.value));
+document.getElementById("workflow-select").addEventListener("change", async (event) => {
+  document.getElementById("query-workflow-select").value = event.target.value;
+  await loadGraph(event.target.value);
+  await loadWorkflowProfile(event.target.value);
+});
+document.getElementById("query-workflow-select").addEventListener("change", async (event) => {
+  document.getElementById("workflow-select").value = event.target.value;
+  await loadWorkflowProfile(event.target.value);
+});
 document.getElementById("fit-button").addEventListener("click", () => graph?.fit(undefined, 50));
+
+function setScreenMode(mode) {
+  screenMode = mode === "queries" ? "queries" : "visualization";
+  queryOpen = screenMode === "queries";
+  document.body.classList.toggle("queries-screen", queryOpen);
+  document.getElementById("visualization-controls").classList.toggle("is-hidden", queryOpen);
+  document.getElementById("query-panel").classList.toggle("is-hidden", !queryOpen);
+  document.getElementById("screen-select").value = screenMode;
+  updateLegend();
+}
+
+function openQueryPanel() {
+  setScreenMode("queries");
+}
+
+function closeQueryPanel() {
+  setScreenMode("visualization");
+}
+
+function setView(view) {
+  setScreenMode("visualization");
+  currentView = view;
+  document.getElementById("view-select").value = view;
+  updateLegend();
+  if (currentPayload) renderGraph(currentPayload);
+}
+
+document.getElementById("screen-select").addEventListener("change", (event) => {
+  if (event.target.value === "queries") openQueryPanel();
+  else closeQueryPanel();
+});
+document.getElementById("view-select").addEventListener("change", (event) => setView(event.target.value));
+document.getElementById("query-close").addEventListener("click", closeQueryPanel);
+document.getElementById("query-select").addEventListener("change", updateSelectedQuery);
+document.getElementById("query-scope-select").addEventListener("change", () => {
+  const entry = selectedQueryEntry();
+  const scope = document.getElementById("query-scope-select").value;
+  document.getElementById("query-scope-summary").textContent = entry
+    ? `Selected scope · ${queryScopeLabels[scope] || scope}`
+    : "";
+});
+document.getElementById("query-run").addEventListener("click", runSelectedQuery);
 document.getElementById("prov-relation-filter").addEventListener("change", (event) => {
   provRelationFilter = event.target.value;
   if (currentPayload && currentView === "prov") renderGraph(currentPayload);
-});
-document.querySelectorAll(".view-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    currentView = button.dataset.view;
-    document.querySelectorAll(".view-button").forEach((item) => item.classList.toggle("active", item === button));
-    updateLegend();
-    if (currentPayload) renderGraph(currentPayload);
-  });
 });
 document.getElementById("search").addEventListener("input", (event) => {
   if (!graph) return;
   const query = event.target.value.toLowerCase();
   graph.nodes().forEach((node) => node.toggleClass("faded", Boolean(query) && !JSON.stringify(node.data()).toLowerCase().includes(query)));
 });
-loadWorkflows().catch((error) => { document.getElementById("status").textContent = error.message; });
+Promise.all([loadQueryCatalog(), loadWorkflows()]).catch((error) => {
+  document.getElementById("status").textContent = error.message;
+});
 updateLegend();

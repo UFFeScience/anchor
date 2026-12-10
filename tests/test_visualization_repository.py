@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from anchor.model.provenance import (
@@ -113,6 +114,103 @@ class VisualizationRepositoryTests(unittest.TestCase):
                 ("capability_tool", f"participant:{agent.participant_id}", f"participant:{tool.participant_id}"),
                 edge_pairs,
             )
+
+    def test_runs_registered_queries_and_loads_workflow_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            db_path = root / "provenance.sqlite"
+            query_dir = root / "queries"
+            query_dir.mkdir()
+            workflow = Workflow(name="example")
+            execution = WorkflowExecution(workflow_id=workflow.workflow_id, goal="run")
+            agent = Participant(type=ParticipantType.agent, name="agent")
+            TracePersistence(db_path).persist(
+                TraceSemanticBundle(
+                    workflow=workflow,
+                    workflow_execution=execution,
+                    participants=[agent],
+                )
+            )
+            other_workflow = Workflow(name="other")
+            other_execution = WorkflowExecution(workflow_id=other_workflow.workflow_id, goal="other")
+            TracePersistence(db_path).persist(
+                TraceSemanticBundle(
+                    workflow=other_workflow,
+                    workflow_execution=other_execution,
+                    participants=[Participant(type=ParticipantType.agent, name="other-agent")],
+                )
+            )
+            (query_dir / "manifest.json").write_text(
+                json.dumps(
+                    {
+                        "name": "Example queries",
+                        "version": 1,
+                        "read_only": True,
+                        "default_row_limit": 10,
+                        "queries": [
+                            {
+                                "id": "Q1",
+                                "file": "Q1.sql",
+                                "title": "Workflow status",
+                                "description": "Read workflow status.",
+                                "scope": {
+                                    "default": "workflow",
+                                    "allowed": ["execution", "workflow", "database"],
+                                },
+                                "parameters": [
+                                    {"name": "workflow_exec_id", "required": False},
+                                    {"name": "workflow_id", "required": False},
+                                ],
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (query_dir / "Q1.sql").write_text(
+                "SELECT workflow_exec_id, status FROM workflow_executions "
+                "WHERE (:workflow_exec_id IS NULL OR workflow_exec_id = :workflow_exec_id)\n"
+                "  AND (:workflow_id IS NULL OR workflow_id = :workflow_id);\n",
+                encoding="utf-8",
+            )
+            (query_dir / "workflow_metadata.json").write_text(
+                json.dumps(
+                    {
+                        "default": {
+                            "title": "Example workflow",
+                            "description": "A custom workflow description.",
+                            "query_ids": ["Q1"],
+                            "highlights": ["One registered query"],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            repository = ProvenanceRepository(db_path)
+            catalog = repository.query_catalog(query_dir)
+            self.assertEqual(catalog["queries"][0]["id"], "Q1")
+            result = repository.run_query(
+                "Q1",
+                {},
+                query_dir,
+                scope="workflow",
+                selected_workflow_exec_id=str(execution.workflow_exec_id),
+            )
+            self.assertEqual(result["row_count"], 1)
+            self.assertEqual(result["rows"][0]["status"], "created")
+            self.assertEqual(result["scope"]["type"], "workflow")
+            self.assertEqual(result["scope"]["workflow_id"], str(workflow.workflow_id))
+            database_result = repository.run_query(
+                "Q1",
+                {},
+                query_dir,
+                scope="database",
+            )
+            self.assertEqual(database_result["row_count"], 2)
+            profile = repository.workflow_profile(str(execution.workflow_exec_id), query_dir)
+            self.assertEqual(profile["title"], "Example workflow")
+            self.assertEqual(profile["query_ids"], ["Q1"])
 
 
 if __name__ == "__main__":
