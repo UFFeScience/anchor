@@ -186,10 +186,12 @@ contents of `demo/` as a static site. On GitHub, enable it once under
 `Settings` -> `Pages` -> `Build and deployment`, selecting `GitHub Actions` as
 the source. Then push the workflow and the `demo/` directory to `main`, or
 start `Deploy provenance demo` manually from the `Actions` tab. For this
-repository, the resulting address is
-`https://uffescience.github.io/anchor/` (the deployment job also reports the
-exact URL). GitHub Pages serves the bundled JSON fixtures in the browser; it
-does not need Python, SQLite, a running API, input data, or `GROQ_API_KEY`.
+repository, the landing page is
+`https://uffescience.github.io/anchor/` and the DOLAP 2027 demo is available at
+`https://uffescience.github.io/anchor/demos/dolap2027/` (the deployment job
+also reports the exact URL). GitHub Pages serves the bundled JSON fixtures in
+the browser; it does not need Python, SQLite, a running API, input data, or
+`GROQ_API_KEY`.
 
 Regenerate and commit the demo only when a new snapshot is intentionally
 selected. The exporter keeps the bundle self-contained and repeats its
